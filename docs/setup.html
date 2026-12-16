@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安装与输入检查 · Frangi PVS</title>
+<meta name="description" content="Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
+<span class="version">v2.0</span>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html" aria-current="page">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">打开面板与定位</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a></nav>
+<main><article id="setup"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>使用指南</div><h1>安装与输入检查</h1>
+<p>在装有 FSL 的 Linux 电脑上完成这一步。面板需要图形桌面，使用终端计算可以不打开 FSLeyes。</p>
+<h2 id="setup-h1">下载脚本</h2>
+<p><a href="PVS_Frangi.zip">下载 PVS_Frangi 脚本包（ZIP）</a>。解压后保留整个文件夹，和 subjects 放在同一级。脚本包不含 FSL 或病例。</p>
+<p>本工具在 FSL 6.0.7.19、FSLeyes 1.16.2 上测试。使用 FSL 自带的 Python、NumPy、SciPy、NiBabel 和 Harvard–Oxford 图谱。图形面板还使用 wxPython。安装可参阅 <a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/install/index.html" rel="noopener" target="_blank">FSL 官方指南</a>。</p>
+<h2 id="setup-h2">准备目录</h2>
+<p>以下用 Sub01 表示一个练习目录。给每位受试者单独建目录，避免不同人的标签和变换矩阵混用。</p>
+<pre><code class="language-text">project/
+├── PVS_Frangi/
+│   ├── launch.sh
+│   ├── run_frangi.py
+│   └── … 其余文件也要保留
+└── subjects/Sub01/
+    ├── anat/
+    │   ├── T1w.nii.gz
+    │   └── FLAIR.nii.gz
+    └── work_pvs/
+</code></pre>
+<p>在 project 目录右键打开终端。本手册的命令都从这里运行。首次创建工作目录可执行下面的命令。</p>
+<pre><code class="language-bash">mkdir -p subjects/Sub01/work_pvs
+</code></pre>
+<p>只有两张原图时先做<a href="segmentation.html">脑组织分割</a>和<a href="registration.html">配准</a>。需要三维结构像，空间单位为 mm，T1 网格无剪切，各方向体素边长约 0.25–1 mm。</p>
+<h2 id="setup-h3">核对六个文件</h2>
+<p>预处理结束后，在 work_pvs 目录中应找到以下文件。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>来自</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FAST</td>
+<td><code>T1w_brain_restore.nii.gz</code></td>
+</tr>
+<tr>
+<td>FAST</td>
+<td><code>T1w_brain_pve_0.nii.gz</code></td>
+</tr>
+<tr>
+<td>FAST</td>
+<td><code>T1w_brain_pve_2.nii.gz</code></td>
+</tr>
+<tr>
+<td>FIRST</td>
+<td><code>T1_first_all_fast_firstseg.nii.gz</code></td>
+</tr>
+<tr>
+<td>FIRST</td>
+<td><code>T1w_brain_to_std_sub.mat</code></td>
+</tr>
+<tr>
+<td>FLIRT</td>
+<td><code>FLAIR_in_T1.nii.gz</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh
+</code></pre>
+<p>检查通过后仍要在 FSLeyes 查看实际对齐情况。文件头一致只能说明可以在同一网格叠放。</p>
+<h2 id="setup-h4">换另一位受试者</h2>
+<p>在命令末尾加上对应的工作目录。双引号可保留路径中的空格。</p>
+<pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh "/data/Case 02/work_pvs"
+bash PVS_Frangi/launch.sh "/data/Case 02/work_pvs"
+</code></pre><div class="pager"><a href="index.html"><small>上一章</small>手册概览</a><a href="segmentation.html"><small>下一章</small>BET、FAST 与 FIRST</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="assets/main.js"></script>
+</body></html>

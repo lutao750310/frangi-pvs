@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+subjects/
+work_pvs/
+frangi_results/
+*.nii
+*.nii.gz
+*.dcm
+*.ima
+*.mat
+*.csv
+*.xlsx
+*.npz
+*.npy

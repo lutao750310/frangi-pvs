@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%title%% · Frangi PVS</title>
+<meta name="description" content="Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。">
+<link rel="icon" href="%%icon%%">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+%%css%%
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="%%home%%"><img src="%%icon%%" alt="">Frangi PVS</a>
+<span class="version">v2.0</span>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right">%%download%%<button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录">%%nav%%</nav>
+<main>%%content%%</main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+%%script%%
+</body></html>

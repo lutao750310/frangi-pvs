@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>去颅骨与组织分割 · Frangi PVS</title>
+<meta name="description" content="Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
+<span class="version">v2.0</span>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html" aria-current="page">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">打开面板与定位</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a></nav>
+<main><article id="segmentation"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>影像预处理</div><h1>去颅骨与组织分割</h1>
+<p>在已配置 FSL 的终端运行 <code>fsl &amp;</code> 打开主界面。下文路径均相对于 subjects/Sub01。若已有处理结果，请先用练习副本操作。</p>
+<h2 id="segmentation-h1">BET 提取脑组织</h2>
+<p>打开 <strong>BET Brain Extraction</strong>。输入 <code>anat/T1w.nii.gz</code>，输出前缀填写 <code>work_pvs/T1w_brain</code>。Fractional intensity threshold 可以从 0.40 试起，选 Run robust brain centre estimation，在 Advanced options 勾选 Output binary brain mask image，点击 Go。</p>
+<pre><code class="language-bash">(cd subjects/Sub01/work_pvs &amp;&amp; fsleyes ../anat/T1w.nii.gz T1w_brain_mask.nii.gz -cm red -a 35) &amp;
+</code></pre>
+<p>滚动检查脑顶、额颞底和小脑。若明显切掉脑组织或包含大片眼眶、颈部，先调整提取设置，复查后再继续。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/structural/bet.html" rel="noopener" target="_blank">BET 说明</a></p>
+<h2 id="segmentation-h2">FAST 估计组织成分</h2>
+<p>打开 <strong>FAST Segmentation</strong>，按表填写，点击 Go。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>界面选项</th>
+<th>设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number of input channels</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Input image</td>
+<td><code>work_pvs/T1w_brain.nii.gz</code></td>
+</tr>
+<tr>
+<td>Image type</td>
+<td>T1-weighted</td>
+</tr>
+<tr>
+<td>Output image(s) basename</td>
+<td><code>work_pvs/T1w_brain</code>，写到文件名前缀</td>
+</tr>
+<tr>
+<td>Number of classes</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Output images</td>
+<td>同时勾选 Partial volume maps 和 Restored input</td>
+</tr>
+</tbody>
+</table></div>
+<p>在这个 T1 设置下，pve_0 估计脑脊液成分，pve_2 估计白质成分。打开 pve_2，检查高值区是否主要落在白质。再检查 restore 图中同类组织的亮度是否仍有明显不均匀。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/structural/fast.html" rel="noopener" target="_blank">FAST 说明</a></p>
+<h2 id="segmentation-h3">FIRST 定位核团</h2>
+<p>仍然用 BET 的输出。<code>-b</code> 表示输入已去颅骨。运行完毕后确认标签文件和配准矩阵都已生成。</p>
+<pre><code class="language-bash">(cd subjects/Sub01/work_pvs &amp;&amp; run_first_all -i T1w_brain.nii.gz -b -o T1_first)
+</code></pre>
+<p>叠加标签图，检查双侧核团的位置和边缘。FAST 提供组织成分，FIRST 进一步标明具体结构。脚本用双侧尾状核、壳核和苍白球建立 BG 搜索区，再从白质范围扣除 FIRST 标出的结构。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/structural/first.html" rel="noopener" target="_blank">FIRST 说明</a></p><div class="pager"><a href="setup.html"><small>上一章</small>安装与文件准备</a><a href="registration.html"><small>下一章</small>FLAIR 配准</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="assets/main.js"></script>
+</body></html>

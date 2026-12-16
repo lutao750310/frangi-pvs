@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把 FLAIR 对齐到 T1 · Frangi PVS</title>
+<meta name="description" content="Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
+<span class="version">v2.0</span>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html" aria-current="page">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">打开面板与定位</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a></nav>
+<main><article id="registration"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>影像预处理</div><h1>把 FLAIR 对齐到 T1</h1>
+<p>筛选时需要在同一位置读取 T1 和 FLAIR 信号。先确认两张原图属于同一位受试者，检查方向、覆盖范围和运动伪影。</p>
+<h2 id="registration-h1">设置 FLIRT</h2>
+<p>在 <strong>FLIRT Linear Registration</strong> 中选择 Input image → Reference image。参考图保持固定，输入图变换到参考图的网格。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>界面选项</th>
+<th>设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reference image</td>
+<td><code>anat/T1w.nii.gz</code></td>
+</tr>
+<tr>
+<td>Input image</td>
+<td><code>anat/FLAIR.nii.gz</code></td>
+</tr>
+<tr>
+<td>Model / DOF</td>
+<td>Rigid Body，6 参数</td>
+</tr>
+<tr>
+<td>Output image</td>
+<td><code>work_pvs/FLAIR_in_T1</code></td>
+</tr>
+<tr>
+<td>Advanced Options → Cost Function</td>
+<td>Normalised Mutual Information</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>起始姿态不确定时保留旋转搜索。确认起始已接近时可选 Already virtually aligned</td>
+</tr>
+</tbody>
+</table></div>
+<p>点击 Go，等待输出完成。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/registration/flirt/faq.html" rel="noopener" target="_blank">FLIRT 说明</a></p>
+<h2 id="registration-h2">交替查看两种影像</h2>
+<pre><code class="language-bash">(cd subjects/Sub01/work_pvs &amp;&amp; fsleyes ../anat/T1w.nii.gz FLAIR_in_T1.nii.gz) &amp;
+</code></pre>
+<ol>
+<li>选中上层 FLAIR，先降低 Opacity，交替开关图层。</li>
+<li>在轴位比较双侧脑室边缘，换到矢状位核对胼胝体，再从冠状位比较中线和脑表面。</li>
+<li>查看相邻层。若同一方向的错位持续存在，回查两张原图、参考图顺序和 Search 设置，再做配准。</li>
+</ol>
+<h2 id="registration-h3">确认输入</h2>
+<pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh
+</code></pre>
+<p>出现「输入检查通过」后，另开一个空白的 FSLeyes 窗口运行面板。不要把两个病例叠在同一个分析窗口中。</p><div class="pager"><a href="segmentation.html"><small>上一章</small>BET、FAST 与 FIRST</a><a href="panel.html"><small>下一章</small>打开面板与定位</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="assets/main.js"></script>
+</body></html>

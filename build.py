@@ -1,0 +1,89 @@
+"""Build a portable static website from a fixed list of Markdown documents."""
+from pathlib import Path
+import io,html,re,json,zipfile,shutil
+from bs4 import BeautifulSoup as Soup
+from markdown import markdown
+base=Path(__file__).resolve().parent
+theme=base/'theme'
+out=base/'docs'
+chapters=[
+ ('index','使用指南','手册概览'),('setup','使用指南','安装与文件准备'),
+ ('segmentation','影像预处理','BET、FAST 与 FIRST'),('registration','影像预处理','FLAIR 配准'),
+ ('panel','Frangi 定量','打开面板与定位'),('tuning','Frangi 定量','阈值与体积筛选'),
+ ('script','Frangi 定量','修改脚本与复算'),('outputs','结果与排错','核对导出结果'),('faq','结果与排错','常见问题')]
+def read(f):return (theme/f).read_text(encoding='utf8')
+def nav(chaps,index,local=False):
+    output=prev=''
+    for i,(slug,group,name) in enumerate(chaps):
+        if group!=prev:output+=f'<b>{group}</b>';prev=group
+        href='#'+slug if local else slug+'.html'
+        aria=' aria-current="page"' if i==index else ''
+        output+=f'<a href="{href}"{aria}>{name}</a>'
+    return output
+def pager(chaps,index,local=False):
+    output='<div class="pager">'
+    for i,label in [(index-1,'上一章'),(index+1,'下一章')]:
+        if 0<=i<len(chaps):
+            slug,_,name=chaps[i]
+            href='#'+slug if local else slug+'.html'
+            output+=f'<a href="{href}"><small>{label}</small>{name}</a>'
+        else:output+='<span></span>'
+    return output+'</div>'
+def strip():
+    a='<figure><div class="plate">'
+    for i,(f,title) in enumerate([('signal','模拟输入'),('response','Frangi 响应'),('60-1','候选叠图')]):
+        a+=f'<div><img src="assets/phantom/{f}.png" alt="{title}"><span><em>{chr(65+i)}</em>{title}</span></div>'
+    return a+'</div><figcaption>图 1　同一合成体的轴位截面。亮色表示较高的管状响应，黄色标出通过筛选的部分。</figcaption></figure>'
+def experiment():
+    data=html.escape(read('phantom/data.json'))
+    a=f'<div class="lab" data-values="{data}"><div class="choices">'
+    for k,n,values in [('tau','响应下限',[40,60,80]),('min','体积下限',[1,2,5])]:
+        a+='<div><b>'+n+'</b>'
+        for v in values:
+            label=f'{v/1000:.3f}' if k=='tau' else f'{v} mm³'
+            a+=f'<button data-set="{k}" value="{v}">{label}</button>'
+        a+='</div>'
+    return a+'</div>'+strip()+'<div aria-live="polite" data-readout></div></div>'
+def enrich(s,slug):
+    for tab in s.select('table'):tab.wrap(s.new_tag('div',attrs={'class':'scroll'}))
+    for i,hh in enumerate(s.select('h2,h3')): hh['id']=slug+'-h'+str(i+1)
+    for el in s.select('a[href]'):
+        if el['href']=='../docs/PVS_Frangi.zip':el['href']='PVS_Frangi.zip'
+        if el['href'].endswith('.md'):el['href']=el['href'][:-3]+'.html'
+        if el['href'].startswith('https://'):el['rel']='noopener';el['target']='_blank'
+    return s
+def shell(**kw):
+    page=read('template.html')
+    for k,v in kw.items():page=page.replace('%%'+k+'%%',v)
+    return page
+def build():
+    assets=out/'assets'
+    assets.mkdir(parents=True,exist_ok=True)
+    (out/'.nojekyll').touch()
+    for f in ['main.js','main.css','brand.svg']:shutil.copyfile(theme/f,assets/f)
+    (assets/'phantom').mkdir(exist_ok=True)
+    for f in ['response','signal']+[f'{a}-{b}' for a in (40,60,80) for b in (1,2,5)]:
+        shutil.copyfile(theme/'phantom'/(f+'.png'),assets/'phantom'/(f+'.png'))
+    with zipfile.ZipFile(out/'PVS_Frangi.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
+        for name in 'Frangi.py batch.py check.py check_inputs.sh controls.py domains.sh engine.py launch.sh layers.py run_frangi.py'.split():
+            z.write(base/'software/PVS_Frangi'/name,'PVS_Frangi/'+name)
+    search=[]
+    for i,(slug,group,title) in enumerate(chapters):
+        md=(base/'chapters'/(slug+'.md')).read_text(encoding='utf8')
+        h=markdown(md,extensions=['tables','fenced_code','sane_lists'])
+        s=enrich(Soup(h.replace('<!-- strip -->',strip()).replace('<!-- experiment -->',experiment()),'html.parser'),slug)
+        for head in s.select('h1,h2,h3'):
+            txt=[]
+            for tag in head.next_siblings:
+                if tag.name in ('h1','h2','h3'):break
+                if tag.name:txt.append(tag.get_text(' ',strip=True))
+            url=slug+'.html'+('#'+head['id'] if head.has_attr('id') else '')
+            search.append(dict(title=head.get_text(),where=url,excerpt=' '.join(txt)))
+        article=f'<article id="{slug}"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>{group}</div>{s}{pager(chapters,i)}</article>'
+        page=shell(nav=nav(chapters,i),title=s.h1.get_text(),home='index.html',content=article,
+            icon='assets/brand.svg',css='<link rel="stylesheet" href="assets/main.css">',
+            script='<script src="assets/search.js"></script><script src="assets/main.js"></script>',
+            download='<a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a>')
+        (out/(slug+'.html')).write_text(page,encoding='utf8')
+    (assets/'search.js').write_text('window.manualIndex='+json.dumps(search,ensure_ascii=False)+';',encoding='utf8')
+if __name__=='__main__':build()

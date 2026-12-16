@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>常见问题 · Frangi PVS</title>
+<meta name="description" content="Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
+<span class="version">v2.0</span>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">打开面板与定位</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html" aria-current="page">常见问题</a></nav>
+<main><article id="faq"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>结果与排错</div><h1>常见问题</h1>
+<h2 id="faq-h1">找不到文件</h2>
+<p>先运行 <code>ls PVS_Frangi/launch.sh</code>。若文件不存在，检查终端是否在项目根目录，以及解压是否多了一层文件夹。再运行输入检查。</p>
+<pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh
+</code></pre>
+<p>缺少 restore 或 pve 文件时核对 FAST 的输出前缀和勾选项。缺少标签或矩阵时核对 FIRST 的输入名 T1w_brain、输出前缀 T1_first，并确认任务已结束。</p>
+<h2 id="faq-h2">影像网格不一致</h2>
+<p>核对病例、输入与参考图顺序。配准应将 FLAIR 移到原始 T1 的网格。不要只改文件名或替换影像头来绕过检查。</p>
+<h2 id="faq-h3">调了参数但画面没变</h2>
+<p>查看当前图层。热图随尺度变化，调阈值看「响应达标」，调体积看「最终候选」。切回底图确认十字线仍在同一位置。</p>
+<h2 id="faq-h4">导出按钮变灰</h2>
+<p>等待参数刷新。检查响应阈值、体积上下限和数字格式。若显示零簇且导出按钮可用，打开 steps.csv 看是哪一步移除了候选。零簇不等于没有 PVS。</p>
+<h2 id="faq-h5">没有图形桌面</h2>
+<p>使用脚本导出，在有图形桌面的设备上加载 T1、配准后 FLAIR 与候选掩膜复查。</p>
+<pre><code class="language-bash">bash PVS_Frangi/launch.sh --run
+</code></pre>
+<h2 id="faq-h6">换病例后数值差很多</h2>
+<p>先核查体素大小、脑掩膜、配准与搜索范围，再对照 parameters.json 确认设置一致。正式分析应固定事先确定的参数，避免按每个病例的结果选阈值。</p><div class="pager"><a href="outputs.html"><small>上一章</small>核对导出结果</a><span></span></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="assets/main.js"></script>
+</body></html>

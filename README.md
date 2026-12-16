@@ -1,0 +1,40 @@
+# Frangi PVS 操作手册
+
+用 FSL 和 FSLeyes 从 T1 与 FLAIR 影像提取血管周围间隙候选，复核位置并导出分区统计。适用于软件实操和方法演示。
+
+[手册概览](chapters/index.md) · [准备输入](chapters/setup.md) · [调参说明](chapters/tuning.md) · [脚本包](docs/PVS_Frangi.zip)
+
+## 本地阅读
+
+下载本项目并解压，双击 `docs/index.html`。打开「阈值与体积筛选」可以比较九组参数的结果，浏览器无需安装 FSL。页面内可按 Ctrl K 或 ⌘ K 搜索文件名、命令和操作步骤。
+
+演示图由程序合成，网页不会接收或上传影像。教程里的 Sub01 是示例目录名。使用自己的数据时，解压 `docs/PVS_Frangi.zip`，在单独的本地工作目录运行。请勿把受试者资料、临床截图或分析结果放进仓库。
+
+## 发布网站
+
+### GitHub Pages
+
+1. 创建名为 `frangi-pvs` 的项目仓库，将解压后的项目内容放到 main 分支。仓库根目录应直接看到 `README.md`、`docs/` 等文件和目录，保留 `docs/.nojekyll`。
+2. 在仓库 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 **main**，目录选 **/docs**，保存。
+3. 发布完成后，从 Pages 设置页打开实际网址。使用默认域名时通常为 `https://用户名.github.io/frangi-pvs/`。个人主页可以直接链接该地址或其中某一章，例如 `tuning.html`。
+
+具体配置见 [GitHub Pages 官方指南](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)。
+
+### 已有个人网站
+
+把 `docs/` 内的所有文件原样放进网站的一个独立子目录，如 `/frangi-pvs/`。保留 `assets/` 和脚本压缩包。所有站内地址都使用相对路径。
+
+## 修改文档
+
+正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- strip -->` 和 `<!-- experiment -->`，生成页面时会在这里插入配图和交互演示。
+
+使用 Python 3.10 或以上版本，在项目根目录执行以下命令。
+
+```bash
+python -m pip install -r requirements.txt
+python build.py
+```
+
+构建会更新 `docs/` 中的网页、搜索索引和脚本包。检查本地预览后，将改动和生成的 `docs/` 一起提交。只修改文字时不必重新计算演示图。
+
+如需重算合成示例，先在有 NumPy、SciPy、NiBabel 和 Pillow 的环境中运行 `python phantom.py`，再执行 `python build.py`。合成示例只演示管状响应、连通和体积筛选，未模拟真实解剖结构和 FLAIR 筛选。自动输出须人工复核。
