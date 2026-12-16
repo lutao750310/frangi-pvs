@@ -2,7 +2,7 @@
 
 用 FSL 和 FSLeyes 从 T1 与 FLAIR 影像提取血管周围间隙候选，复核位置并导出分区统计。适用于软件实操和方法演示。
 
-[手册概览](chapters/index.md) · [准备输入](chapters/setup.md) · [调参说明](chapters/tuning.md) · [脚本包](docs/PVS_Frangi.zip)
+**[在线阅读](https://lutao750310.github.io/frangi-pvs/)** · [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [准备输入](https://lutao750310.github.io/frangi-pvs/setup.html) · [下载脚本包](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip)
 
 ## 本地阅读
 
@@ -10,9 +10,11 @@
 
 演示图由程序合成，网页不会接收或上传影像。教程里的 Sub01 是示例目录名。使用自己的数据时，解压 `docs/PVS_Frangi.zip`，在单独的本地工作目录运行。请勿把受试者资料、临床截图或分析结果放进仓库。
 
-## 发布网站
+## 网站部署
 
 ### GitHub Pages
+
+本项目从 `main` 分支下的 `docs/` 目录发布。若要发布自己的副本，请按以下步骤操作。
 
 1. 创建名为 `frangi-pvs` 的项目仓库，将解压后的项目内容放到 main 分支。仓库根目录应直接看到 `README.md`、`docs/` 等文件和目录，保留 `docs/.nojekyll`。
 2. 在仓库 **Settings → Pages** 中选择 **Deploy from a branch**，分支选 **main**，目录选 **/docs**，保存。
