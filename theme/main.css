@@ -111,3 +111,34 @@ dialog[open]{box-shadow:0 22px 70px #0e1b2f25}
 #appendix td,#appendix th{white-space:normal}
 @media(max-width:540px){#appendix td:first-child{min-width:58px}#appendix td,#appendix th{padding:7px 5px;overflow-wrap:anywhere}}
 @media print{#appendix details{break-inside:avoid}#appendix summary,#appendix a[download]{display:none}}
+
+.steps{margin:20px 0 26px;min-width:0}
+.steps .step{margin:0}
+.steps .step img{border:1px solid var(--rule);max-width:100%;width:auto;height:auto;max-height:min(76vh,760px);border-radius:4px}
+.steps figure img:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.steps figcaption{max-width:68ch;margin:9px auto 0;text-align:center;text-wrap:pretty}
+.step-controls,.step-controls div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.step-controls{margin-bottom:12px;justify-content:center;gap:9px 22px}
+.step-controls button{border:1px solid var(--rule);border-radius:4px;padding:5px 12px;font-size:14px}
+.step-controls button:hover,.step-controls button[aria-pressed=true]{color:var(--blue);background:var(--wash);border-color:var(--blue)}
+#zoom{max-height:94dvh;overflow:auto}
+#zoom .dismiss{position:sticky;top:0;left:0;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:4px 10px;font-size:14px;color:var(--ink)}
+#zoom img{cursor:zoom-in;min-width:0;max-height:calc(94dvh - 76px);margin:auto}
+#zoom.actual img{max-width:none;max-height:none;cursor:zoom-out}
+@media(max-width:580px){
+ .step-controls button{font-size:13px;padding:6px 9px}
+ .steps figcaption{text-align:left}
+}
+@media print{
+ .step-controls{display:none}
+ .steps .step[hidden]{display:block!important}
+ .steps .step{break-inside:avoid;margin:12px 0}
+ .steps .step img{max-height:390px}
+ .steps figcaption{font-size:9pt}
+}
+#review-trial{background:var(--soft);border-left:3px solid var(--blue);margin:14px 0 24px;padding:14px 18px;font-size:15px}
+#review-trial p{margin:4px 0 12px}
+#review-trial .choices{gap:6px}
+#review-trial button{border-radius:4px;color:var(--blue);background:var(--bg)}
+#review-trial output{white-space:pre-line;font-variant-numeric:tabular-nums}
+@media print{#review-trial{display:none}}

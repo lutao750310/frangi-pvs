@@ -35,6 +35,8 @@
 <h2 id="panel-h1">核对设置</h2>
 <p>面板第一栏显示响应阈值和最小体积。初始设置为多尺度、响应阈值 0.060、体积 1–50 mm³、FLAIR 筛选开启、保留白质边界。点击「展开高级设置」可查看尺度和体积上限。</p>
 <p>第二栏先选「搜索范围」。红色是基底节核团，黄色是幕上白质。检查范围是否误入脑室、小脑、脑干或脑沟，确认后再选「最终候选」。此时红黄标记只显示通过筛选的部分。</p>
+<div class="steps"><figure class="step" data-label="打开面板"><img alt="示例一 · 第 01 栏调参数，第 02 栏切换图层，第 03 栏选簇。未做人工决定时，第 04 栏计入 BG 31 簇和 WM 49 簇。" height="940" src="assets/steps/start.png" width="560"/><figcaption>示例一 · 第 01 栏调参数，第 02 栏切换图层，第 03 栏选簇。未做人工决定时，第 04 栏计入 BG 31 簇和 WM 49 簇。</figcaption></figure>
+<figure class="step" data-label="只看贴边"><img alt="第 02 栏切到「白质贴边候选」，列表只剩 4 簇。第 04 栏仍统计 80 簇。选第 41 簇，查看列表下方的「贴边 4/4 体素」。" height="940" src="assets/steps/edge.png" width="560"/><figcaption>第 02 栏切到「白质贴边候选」，列表只剩 4 簇。第 04 栏仍统计 80 簇。选第 41 簇，查看列表下方的「贴边 4/4 体素」。</figcaption></figure></div>
 <h2 id="panel-h2">逐步看筛选过程</h2>
 <div class="scroll"><table>
 <thead>
@@ -63,7 +65,16 @@
 </tbody>
 </table></div>
 <p><strong>切换到 FLAIR 底图</strong>只改变图像显示。第一栏的 <strong>排除 FLAIR 高信号和无信号体素</strong> 会重新计算。要看调整体积后的变化，请切回最终候选。</p>
-<h2 id="panel-h3">用同一窗口复核</h2>
+<h2 id="panel-h3">三视图练习</h2>
+<p>下图取自示例一。筛选条件固定为 0.060、1–50 mm³，开启 FLAIR 排除并保留白质边界。先看 <strong>B · 33</strong>。认准十字线交点，点「T1 底图」隐藏颜色，再点「FLAIR」查同一处。换「贴边 · 41」做第二遍。</p>
+<div class="steps"><figure class="step" data-label="B · 33|候选叠图"><img alt="B · 33 的黄色标记位于十字线交点。左图呈斜行短段，另两个切面只见较小截面。" height="840" src="assets/steps/candidate-overlay.png" width="1050"/><figcaption>B · 33 的黄色标记位于十字线交点。左图呈斜行短段，另两个切面只见较小截面。</figcaption></figure>
+<figure class="step" data-label="B · 33|T1 底图"><img alt="B · 33 隐藏颜色后，在 T1 上找原来的暗影。软件中还可以翻相邻层，看能否连续追踪。" height="840" src="assets/steps/candidate-t1.png" width="1050"/><figcaption>B · 33 隐藏颜色后，在 T1 上找原来的暗影。软件中还可以翻相邻层，看能否连续追踪。</figcaption></figure>
+<figure class="step" data-label="B · 33|FLAIR"><img alt="B · 33 的同位置 FLAIR。对照脑室边缘核实位置，再看局部及周围的信号。" height="840" src="assets/steps/candidate-flair.png" width="1050"/><figcaption>B · 33 的同位置 FLAIR。对照脑室边缘核实位置，再看局部及周围的信号。</figcaption></figure>
+<figure class="step" data-label="贴边 · 41|候选叠图"><img alt="贴边 · 41 的 4 个体素都在边界带。图中用最终候选的黄色标记显示，贴边模式下整簇显示为紫色。" height="840" src="assets/steps/edge-overlay.png" width="1050"/><figcaption>贴边 · 41 的 4 个体素都在边界带。图中用最终候选的黄色标记显示，贴边模式下整簇显示为紫色。</figcaption></figure>
+<figure class="step" data-label="贴边 · 41|T1 底图"><img alt="贴边 · 41 的 T1 底图。看它沿组织界面延伸，还是进入白质深部。" height="840" src="assets/steps/edge-t1.png" width="1050"/><figcaption>贴边 · 41 的 T1 底图。看它沿组织界面延伸，还是进入白质深部。</figcaption></figure>
+<figure class="step" data-label="贴边 · 41|FLAIR"><img alt="贴边 · 41 的同位置 FLAIR。单凭贴边不能排除，拿不准时先记下疑点。" height="840" src="assets/steps/edge-flair.png" width="1050"/><figcaption>贴边 · 41 的同位置 FLAIR。单凭贴边不能排除，拿不准时先记下疑点。</figcaption></figure></div>
+<p>网页只切换已保存的截图。实际阅片用「看周围」和「看细节」，在 FSLeyes 翻层检查。放大后视野偏离时按「全脑复位 → 回到候选」。第 33、41 簇仅指示例一当前参数下的编号。</p>
+<h2 id="panel-h4">用同一窗口复核</h2>
 <p>开始调参前点「仅导出自动候选」，记下弹窗显示的路径。选择一套要复核的参数，再做以下操作。</p>
 <ol>
 <li>从第三栏选一个 WM 候选，十字线会跳到这簇的响应峰值。记下坐标和体积。</li>
@@ -74,7 +85,18 @@
 </ol>
 <p>拿不准时，打开<a href="appendix.html">附录 A 的三道读图题</a>，练习辨认白质高信号边缘、腔隙误检及漏检。附录末尾可下载空白疑点表。本节的保留、排除和恢复只用于练习软件操作。</p>
 <p>若要输入坐标，请在 <strong>Voxel location</strong> 填写当前 T1 网格的体素索引，从 0 起算。显示方向以窗口的 L、R 标志为准。</p>
-<h2 id="panel-h4">调参前先保存</h2>
+<h2 id="panel-h5">排除一次，再换参数</h2>
+<p>下面把 A 指定为保留、B 指定为排除，只练习计数和撤回，不作为医学判定。保持示例一的设置。先点第 32 簇「确认保留」，再排除第 33 簇。核对第 04 栏 WM 从 49 簇、104.50 mm³ 变为 48 簇、100.25 mm³。恢复 B 后应回到原数。</p>
+<div hidden="" id="review-trial">
+<strong>模拟复核 · 示例一</strong>
+<p>先保留 A，再排除 B，最后恢复 B。只模拟计数，不改动下方截图或病例。</p>
+<div class="choices"><button data-keep="" type="button">确认保留 A</button><button data-drop="" type="button">排除 B</button><button data-reset="" type="button">重新练习</button></div>
+<output aria-live="polite"></output>
+</div>
+<div class="steps"><figure class="step" data-label="排除 B"><img alt="0.060 · A 已保留，B 已排除。计入 79 簇，其中 78 簇仍按默认状态计入。此时点「恢复第 33 簇」可撤回。" height="940" src="assets/steps/decision.png" width="560"/><figcaption>0.060 · A 已保留，B 已排除。计入 79 簇，其中 78 簇仍按默认状态计入。此时点「恢复第 33 簇」可撤回。</figcaption></figure>
+<figure class="step" data-label="改阈值后"><img alt="0.080 · B 改为第 19 簇，体积由 4.25 变为 4.00 mm³。两条旧决定需要重新复核，当前先计入。" height="940" src="assets/steps/recheck.png" width="560"/><figcaption>0.080 · B 改为第 19 簇，体积由 4.25 变为 4.00 mm³。两条旧决定需要重新复核，当前先计入。</figcaption></figure></div>
+<p>保持 B 排除时先保存，再把响应改成 0.080。对照上图查「待复核」。请按区域和峰值位置找同一处，编号会随筛选结果改变。</p>
+<h2 id="panel-h6">调参前先保存</h2>
 <div class="scroll"><table>
 <thead>
 <tr>

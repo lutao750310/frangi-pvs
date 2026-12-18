@@ -16,7 +16,7 @@
 
 下载本项目并解压，双击 `docs/index.html`。打开「阈值与体积筛选」可以比较九组参数的结果，浏览器无需安装 FSL。页面内可按 Ctrl K 或 ⌘ K 搜索文件名、命令和操作步骤。
 
-演示图由程序合成，网页不会接收或上传影像。教程里的 Sub01 是示例目录名。使用自己的数据时，解压 `docs/PVS_Frangi.zip`，在单独的本地工作目录运行。请勿把受试者资料、临床截图或分析结果放进仓库。
+[预处理配图](https://lutao750310.github.io/frangi-pvs/segmentation.html)、[配准设置](https://lutao750310.github.io/frangi-pvs/registration.html)和[逐簇复核三视图](https://lutao750310.github.io/frangi-pvs/panel.html)可点开放大。操作截图使用去标识的教学示例，交互调参使用独立的三维合成体。网页不会接收或上传影像。教程里的 Sub01 是示例目录名。使用自己的数据时，解压 `docs/PVS_Frangi.zip`，在单独的本地工作目录运行。请勿提交受试者资料、未经脱敏的截图或病例结果目录。
 
 ## 网站部署
 
@@ -36,7 +36,9 @@
 
 ## 修改文档
 
-正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- strip -->`、`<!-- experiment -->` 和 `<!-- review-sheet -->`，生成页面时会在这里插入配图、交互演示和空白记录表。
+正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- experiment -->` 和 `<!-- review-sheet -->`，生成页面时会在这里插入配图、交互演示和空白记录表。
+
+截图源文件位于 `theme/steps/`。只使用逐张核对过的公开版 PNG。请先在仓库外移除身份信息、原始编号、路径和图片元数据，排查面部特征，再将审核后的文件名和 SHA-256 写入 `theme/steps/checked.sha256`。构建时按清单核对并复制。论文图使用原文链接。
 
 使用 Python 3.10 或以上版本，在项目根目录执行以下命令。
 

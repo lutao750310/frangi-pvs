@@ -33,6 +33,8 @@
 <h2 id="setup-h1">下载脚本</h2>
 <p><a href="PVS_Frangi.zip">下载 PVS_Frangi 脚本包（ZIP）</a>。解压后保留整个文件夹，和 subjects 放在同一级。脚本包不含 FSL 或病例。</p>
 <p>本工具在 FSL 6.0.7.19、FSLeyes 1.16.2 上测试。使用 FSL 自带的 Python、NumPy、SciPy、NiBabel 和 Harvard–Oxford 图谱。图形面板还使用 wxPython。安装可参阅 <a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/install/index.html" rel="noopener" target="_blank">FSL 官方指南</a>。</p>
+<p><strong>先认准脚本入口。</strong> 在空白的 FSLeyes 窗口打开 File，选择靠近底部的 Run script。原始 T1 用 <code>T1_grid_check.py</code> 预检，完成预处理后用 <code>Frangi.py</code>，恢复已有复核结果用 <code>Review.py</code>。</p>
+<div class="steps"><figure class="step" data-label=""><img alt="FSLeyes · File → Run script。先选择脚本，再按弹窗提示选择文件或工作目录。" height="327" src="assets/steps/menu.png" width="415"/><figcaption>FSLeyes · File → Run script。先选择脚本，再按弹窗提示选择文件或工作目录。</figcaption></figure></div>
 <h2 id="setup-h2">准备目录</h2>
 <p>以下用 Sub01 表示一个练习目录。给每位受试者单独建目录，避免不同人的标签和变换矩阵混用。</p>
 <pre><code class="language-text">project/
@@ -53,6 +55,7 @@
 <p>在 FSLeyes 选 <strong>File → Run script</strong>，打开 <code>PVS_Frangi/T1_grid_check.py</code>，再选择原始 T1 文件。也可以从项目根目录用命令预检。两种方法都只读取文件头。</p>
 <pre><code class="language-bash">"$FSLDIR/bin/python" PVS_Frangi/T1_grid_check.py subjects/Sub01/anat/T1w.nii.gz
 </code></pre>
+<div class="steps"><figure class="step" data-label=""><img alt="网格检查通过的提示。示例中三个方向约为 1 × 0.5 × 0.5 mm。这里只查网格，后面还要核对六个输入。" height="158" src="assets/steps/grid.png" width="447"/><figcaption>网格检查通过的提示。示例中三个方向约为 1 × 0.5 × 0.5 mm。这里只查网格，后面还要核对六个输入。</figcaption></figure></div>
 <p>通过后再做<a href="segmentation.html">脑组织分割</a>和<a href="registration.html">配准</a>。需要三维结构像，空间单位为 mm，T1 网格无剪切，各方向体素边长均须 ≥ 0.24 且 &lt; 1.001 mm。按 FAST 校正后 T1 的仿射矩阵核对，任一方向 1.002、1.1 或 1.2 mm 都会被拒绝。不要修改影像头或用简单插值绕过限制。</p>
 <h2 id="setup-h4">核对六个文件</h2>
 <p>预处理结束后，在 work_pvs 目录中应找到以下文件。</p>

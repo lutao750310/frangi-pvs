@@ -1,6 +1,6 @@
 """Build a portable static website from a fixed list of Markdown documents."""
 from pathlib import Path
-import base64,html,re,json,zipfile,shutil
+import base64,html,re,json,zipfile,shutil,hashlib,struct
 from bs4 import BeautifulSoup as Soup
 from markdown import markdown
 base=Path(__file__).resolve().parent
@@ -51,7 +51,66 @@ def review_sheet():
     url=base64.b64encode(header.encode('utf-8-sig')).decode('ascii')
     return f'<p><a download="复核疑点记录.csv" href="data:text/csv;charset=utf-8;base64,{url}">下载空白复核疑点记录表（CSV）</a></p>'
 
-def enrich(s,slug):
+def install_screens(directory):
+    """Only copy individually reviewed screenshots. No subject directories are read."""
+    src=theme/'steps'
+    approved={}
+    for line in (src/'checked.sha256').read_text().splitlines():
+        digest,name=line.split()
+        if not re.fullmatch(r'[a-z0-9-]+[.]png',name) or name in approved:
+            raise ValueError(f'Invalid screenshot name: {name}')
+        path=src/name
+        data=path.read_bytes()
+        if path.is_symlink() or hashlib.sha256(data).hexdigest()!=digest:
+            raise ValueError(f'Unreviewed screenshot: {name}')
+        if data[:8]!=bytes.fromhex('89 50 4e 47 0d 0a 1a 0a'):
+            raise ValueError(f'Invalid PNG: {name}')
+        i=8
+        kind=None
+        while i<len(data):
+            length,kind=struct.unpack_from('>I4s',data,i)
+            if kind not in (b'IHDR',b'IDAT',b'IEND'):
+                raise ValueError(f'Unexpected metadata in {name}')
+            i+=length+12
+            if kind==b'IEND':break
+        if i!=len(data) or kind!=b'IEND':
+            raise ValueError(f'Invalid PNG end: {name}')
+        approved[name]=struct.unpack_from('>II',data,16)
+    directory.mkdir(exist_ok=True)
+    for folder in (src,directory):
+        extra={f.name for f in folder.iterdir()}-approved.keys()
+        if folder==src:extra.discard('checked.sha256')
+        if extra:raise ValueError(f'Unreviewed files in {folder.name}: {sorted(extra)}')
+    for name in approved:
+        if (directory/name).is_symlink():raise ValueError(name)
+        shutil.copyfile(src/name,directory/name)
+    return approved
+
+def step_figures(s,screens):
+    # Adjacent Markdown images form a comparison. Without JS every frame is visible.
+    for group in s.select('p:has(> img)'):
+        images=group.find_all('img',recursive=False)
+        if group.get_text(strip=True) or not images:continue
+        group.name='div'
+        group['class']='steps'
+        for im in images:
+            name=Path(im['src']).name
+            if im['src']!='../theme/steps/'+name or name not in screens:
+                raise ValueError(f'Unknown screenshot: {name}')
+            width,height=screens[name]
+            im['src']='assets/steps/'+name
+            im['width']=str(width)
+            im['height']=str(height)
+            label=im.attrs.pop('title','')
+            if len(images)>1 and not label:raise ValueError(f'Missing button label on {name}')
+            figure=s.new_tag('figure',attrs={'class':'step','data-label':label})
+            im.wrap(figure)
+            cap=s.new_tag('figcaption')
+            cap.string=im['alt']
+            figure.append(cap)
+
+def enrich(s,slug,screens):
+    step_figures(s,screens)
     for tab in s.select('table'):tab.wrap(s.new_tag('div',attrs={'class':'scroll'}))
     for i,hh in enumerate(s.select('h2,h3')): hh['id']=slug+'-h'+str(i+1)
     for el in s.select('a[href]'):
@@ -67,6 +126,7 @@ def build():
     assets=out/'assets'
     assets.mkdir(parents=True,exist_ok=True)
     (out/'.nojekyll').touch()
+    screens=install_screens(assets/'steps')
     for f in ['main.js','main.css','brand.svg']:shutil.copyfile(theme/f,assets/f)
     (assets/'phantom').mkdir(exist_ok=True)
     for f in ['response','signal']+[f'{a}-{b}' for a in (40,60,80) for b in (1,2,5)]:
@@ -79,7 +139,7 @@ def build():
         md=(base/'chapters'/(slug+'.md')).read_text(encoding='utf8')
         h=markdown(md,extensions=['tables','fenced_code','sane_lists'])
         h=h.replace('<!-- review-sheet -->',review_sheet())
-        s=enrich(Soup(h.replace('<!-- strip -->',strip()).replace('<!-- experiment -->',experiment()),'html.parser'),slug)
+        s=enrich(Soup(h.replace('<!-- strip -->',strip()).replace('<!-- experiment -->',experiment()),'html.parser'),slug,screens)
         for head in s.select('h1,h2,h3'):
             txt=[]
             for tag in head.next_siblings:

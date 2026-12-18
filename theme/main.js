@@ -86,7 +86,60 @@ qa('pre:has(.language-bash),pre:has(.language-python)').forEach(pre=>{
  setTimeout(()=>{btn.innerHTML=ico;btn.classList.remove('done')},1500)
  }
 })
-qa('figure img').forEach(im=>{im.tabIndex=0;im.onclick=()=>{q('#zoom img').src=im.src;q('#zoom').showModal()};im.onkeydown=e=>{if(e.key==='Enter')im.click()}})
+// A group may have two independent choices, e.g. location and base image.
+qa('.steps').forEach(group=>{
+ const frames=qa('figure',group)
+ if(frames.length<2)return
+ const keys=frames.map(f=>f.dataset.label.split('|'))
+ const choices=keys[0].map((_,i)=>[...new Set(keys.map(k=>k[i]))])
+ const selected=keys[0].slice()
+ const controls=document.createElement('div')
+ controls.className='step-controls'
+ const buttons=[]
+ function select(){
+  frames.forEach((f,i)=>{f.hidden=!keys[i].every((v,k)=>v===selected[k])})
+  buttons.forEach(([btn,k])=>btn.setAttribute('aria-pressed',String(btn.textContent===selected[k])))
+ }
+ choices.forEach((labels,k)=>{
+  const row=document.createElement('div')
+  row.setAttribute('role','group')
+  row.setAttribute('aria-label',choices.length===1?'对照操作截图':k?'切换视图':'选择候选')
+  for(const v of labels){
+   const btn=document.createElement('button')
+   btn.type='button'
+   btn.textContent=v
+   btn.onclick=()=>{selected[k]=v;select()}
+   buttons.push([btn,k])
+   row.append(btn)
+  }
+  controls.append(row)
+ })
+ group.prepend(controls)
+ group.setAttribute('aria-live','polite')
+ select()
+})
+const zoom=q('#zoom'),photo=q('img',zoom)
+function fitPhoto(){
+ zoom.classList.remove('actual')
+ photo.title='按原始大小查看'
+}
+photo.onclick=()=>{
+ const actual=zoom.classList.toggle('actual')
+ photo.title=actual?'适应窗口':'按原始大小查看'
+}
+qa('figure img').forEach(im=>{
+ im.tabIndex=0
+ im.title='点击放大'
+ im.setAttribute('role','button')
+ im.onclick=()=>{
+  fitPhoto()
+  photo.alt=im.alt
+  photo.src=im.src
+  zoom.showModal()
+  zoom.scrollTo(0,0)
+ }
+ im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();im.click()}}
+})
 const lab=q('.lab')
 if(lab){
  let state={min:'1',tau:'60'}
@@ -110,4 +163,24 @@ if(answers.length){
   closed.forEach(item=>item.open=true)
  })
  window.addEventListener('afterprint',()=>closed.forEach(item=>item.open=false))
+}
+
+const trial=q('#review-trial')
+if(trial){
+ const keep=q('[data-keep]',trial),drop=q('[data-drop]',trial)
+ let kept=false,excluded=false
+ function tally(){
+  keep.textContent=kept?'取消保留 A':'确认保留 A'
+  drop.textContent=excluded?'恢复 B':'排除 B'
+  keep.setAttribute('aria-pressed',String(kept))
+  drop.setAttribute('aria-pressed',String(excluded))
+  const count=49-Number(excluded),voxels=418-(excluded?17:0)
+  const pct=(voxels/1322399*100).toFixed(6)
+  q('output',trial).textContent='WM　'+count+' 簇　'+(voxels*.25).toFixed(2)+' mm³　'+pct+'%\nBG 仍为 31 簇。合计计入 '+(31+count)+' 簇，其中已保留 '+Number(kept)+' 簇，默认计入 '+(31+count-Number(kept))+' 簇。'
+ }
+ keep.onclick=()=>{kept=!kept;tally()}
+ drop.onclick=()=>{excluded=!excluded;tally()}
+ q('[data-reset]',trial).onclick=()=>{kept=excluded=false;tally()}
+ tally()
+ trial.hidden=false
 }

@@ -8,6 +8,10 @@
 
 本工具在 FSL 6.0.7.19、FSLeyes 1.16.2 上测试。使用 FSL 自带的 Python、NumPy、SciPy、NiBabel 和 Harvard–Oxford 图谱。图形面板还使用 wxPython。安装可参阅 [FSL 官方指南](https://fsl.fmrib.ox.ac.uk/fsl/docs/install/index.html)。
 
+**先认准脚本入口。** 在空白的 FSLeyes 窗口打开 File，选择靠近底部的 Run script。原始 T1 用 `T1_grid_check.py` 预检，完成预处理后用 `Frangi.py`，恢复已有复核结果用 `Review.py`。
+
+![FSLeyes · File → Run script。先选择脚本，再按弹窗提示选择文件或工作目录。](../theme/steps/menu.png)
+
 ## 准备目录
 
 以下用 Sub01 表示一个练习目录。给每位受试者单独建目录，避免不同人的标签和变换矩阵混用。
@@ -38,6 +42,8 @@ mkdir -p subjects/Sub01/work_pvs
 ```bash
 "$FSLDIR/bin/python" PVS_Frangi/T1_grid_check.py subjects/Sub01/anat/T1w.nii.gz
 ```
+
+![网格检查通过的提示。示例中三个方向约为 1 × 0.5 × 0.5 mm。这里只查网格，后面还要核对六个输入。](../theme/steps/grid.png)
 
 通过后再做[脑组织分割](segmentation.md)和[配准](registration.md)。需要三维结构像，空间单位为 mm，T1 网格无剪切，各方向体素边长均须 ≥ 0.24 且 < 1.001 mm。按 FAST 校正后 T1 的仿射矩阵核对，任一方向 1.002、1.1 或 1.2 mm 都会被拒绝。不要修改影像头或用简单插值绕过限制。
 

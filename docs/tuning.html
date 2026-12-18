@@ -88,14 +88,49 @@
     26.48438
   ]
 }'><div class="choices"><div><b>响应下限</b><button data-set="tau" value="40">0.040</button><button data-set="tau" value="60">0.060</button><button data-set="tau" value="80">0.080</button></div><div><b>体积下限</b><button data-set="min" value="1">1 mm³</button><button data-set="min" value="2">2 mm³</button><button data-set="min" value="5">5 mm³</button></div></div><figure><div class="plate"><div><img alt="模拟输入" src="assets/phantom/signal.png"/><span><em>A</em>模拟输入</span></div><div><img alt="Frangi 响应" src="assets/phantom/response.png"/><span><em>B</em>Frangi 响应</span></div><div><img alt="候选叠图" src="assets/phantom/60-1.png"/><span><em>C</em>候选叠图</span></div></div><figcaption>图 1　同一合成体的轴位截面。亮色表示较高的管状响应，黄色标出通过筛选的部分。</figcaption></figure><div aria-live="polite" data-readout=""></div></div>
+<p>以上九组数字来自合成体。下方换到课堂截图的示例一，练习跟踪同一位置。两组数据分别计数。</p>
 <h2 id="tuning-h2">先只改最小体积</h2>
 <p>保持响应 0.060。将体积下限从 1 调到 2，再调到 5 mm³。观察右侧短段是否消失。三维计数包括相邻层，不能只数这一层的黄色点。</p>
+<div class="steps"><figure class="step" data-label=""><img alt="示例一 · A 为 11.00 mm³，B 为 4.25 mm³。下限到 5 mm³，黄色只剩 A。" height="661" src="assets/steps/volume.png" width="1741"/><figcaption>示例一 · A 为 11.00 mm³，B 为 4.25 mm³。下限到 5 mm³，黄色只剩 A。</figcaption></figure></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>最小体积</th>
+<th>A 和 B</th>
+<th style="text-align: right;">WM 自动簇数</th>
+<th style="text-align: right;">WM 体积</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 mm³</td>
+<td>两簇都在</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">104.50 mm³</td>
+</tr>
+<tr>
+<td>2 mm³</td>
+<td>两簇都在</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">63.25 mm³</td>
+</tr>
+<tr>
+<td>5 mm³</td>
+<td>只剩 A</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">26.75 mm³</td>
+</tr>
+</tbody>
+</table></div>
 <p>在自己的影像上，可以从面板中找一簇体积在 2 到 5 mm³ 之间的候选。先记住坐标，再提高下限。切到「体积筛选前」确认这一处仍有响应。</p>
 <h2 id="tuning-h3">再只改响应阈值</h2>
 <p>先把最小体积恢复为 1 mm³，比较 0.040、0.060 和 0.080。升高阈值可能使一段响应断开。体素数减少时，连通簇数仍可能增加。</p>
+<p>示例一中，响应从 0.060 降到 0.040 后，WM 总数从 49 增到 146 簇，眼前的 A 和 B 却连成了 1 簇。三维连接可能发生在邻层。改到 0.080 时，WM 剩 22 簇，A 和 B 又分开了。</p>
 <h2 id="tuning-h4">第三次只试 FLAIR 排除</h2>
 <p>在软件中把响应改回 0.060、体积下限改回 1 mm³。第 02 栏切换 FLAIR 底图，计数应保持不变。第 01 栏展开高级设置，比较「达标体素」与「FLAIR 后体素」。只取消第一栏的排除选项，再打开。读取 BG 和 WM 各自两列的变化。</p>
 <p>两区使用白质参考区的同一上限。BG 可能恰好全部通过。检查配准，隐藏叠图，再沿相邻层、另一切面看位置与连续性。通过 FLAIR 筛选不能确认 PVS。</p>
+<div class="steps"><figure class="step" data-label=""><img alt="示例二 · 展开高级设置。BG 两列都是 505，WM 从 1,896 降至 1,178。这里数的是体素，不能把差值当作被排除的簇数。" height="940" src="assets/steps/gate.png" width="560"/><figcaption>示例二 · 展开高级设置。BG 两列都是 505，WM 从 1,896 降至 1,178。这里数的是体素，不能把差值当作被排除的簇数。</figcaption></figure></div>
+<p>在示例一，取消第 01 栏筛选，WM 从 49 变为 106 簇。切换第 02 栏底图不会改变结果。完成比较后重新勾选筛选框，再<a href="panel.html">看两处候选的三视图</a>。</p>
 <h2 id="tuning-h5">什么时候停下来</h2>
 <p>1 mm³ 便于演示小簇，5 mm³ 适合短时练习，但更小的候选会被忽略。换算每簇至少几个体素时，用体积下限除以单体素体积并向上取整。相同下限在不同分辨率下含义不同。</p>
 <p>研究中用代表性病例和人工参考分区比较查准率、召回率及体素重叠，另留独立病例验证。比较前固定搜索范围、参数、影像规格和复核规则。避免按想要的数量逐例设置。</p>

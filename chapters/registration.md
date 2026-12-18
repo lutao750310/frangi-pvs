@@ -15,7 +15,15 @@
 | Advanced Options → Cost Function | Normalised Mutual Information |
 | Search | 起始姿态不确定时保留旋转搜索。确认起始已接近时可选 Already virtually aligned |
 
-点击 Go，等待输出完成。[FLIRT 说明](https://fsl.fmrib.ox.ac.uk/fsl/docs/registration/flirt/faq.html)
+![FLIRT · Reference 放 T1，Input 放 FLAIR。确认 Rigid Body 6 参数，在 Cost Function 中选 Normalised Mutual Information。](../theme/steps/flirt.png)
+
+使用界面时点击 Go，等待输出完成。若改用命令，可在项目根目录执行下面这一行。这里保留常规旋转搜索。
+
+```bash
+(cd subjects/Sub01/work_pvs && flirt -in ../anat/FLAIR.nii.gz -ref ../anat/T1w.nii.gz -out FLAIR_in_T1 -omat FLAIR_in_T1.mat -dof 6 -cost normmi -bins 256 -interp trilinear)
+```
+
+[FLIRT 说明](https://fsl.fmrib.ox.ac.uk/fsl/docs/registration/flirt/faq.html)
 
 ## 交替查看两种影像
 
@@ -26,6 +34,8 @@
 1. 选中上层 FLAIR，先降低 Opacity，交替开关图层。
 2. 在轴位比较双侧脑室边缘，换到矢状位核对胼胝体，再从冠状位比较中线和脑表面。
 3. 查看相邻层。若同一方向的错位持续存在，回查两张原图、参考图顺序和 Search 设置，再做配准。
+
+![从左到右看校正后的 T1、配准后的 FLAIR 和后续 Frangi 搜索范围。先比脑室边缘与中线。最右侧红黄区域是搜索范围，最终候选只占其中一部分。](../theme/steps/registration.png)
 
 ## 确认输入
 

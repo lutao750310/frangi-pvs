@@ -29,9 +29,14 @@
 <div class="shade"></div>
 <nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html" aria-current="page">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a></nav>
 <main><article id="segmentation"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>影像预处理</div><h1>去颅骨与组织分割</h1>
-<p>在已配置 FSL 的终端运行 <code>fsl &amp;</code> 打开主界面。下文路径均相对于 subjects/Sub01。若已有处理结果，请先用练习副本操作。</p>
+<p>在已配置 FSL 的终端运行 <code>fsl &amp;</code> 打开主界面。下文界面路径均相对于 <code>subjects/Sub01</code>。命令在项目根目录执行。同一步用界面或命令任选一种。若已有处理结果，请先用练习副本操作。</p>
 <h2 id="segmentation-h1">BET 提取脑组织</h2>
-<p>打开 <strong>BET Brain Extraction</strong>。输入 <code>anat/T1w.nii.gz</code>，输出前缀填写 <code>work_pvs/T1w_brain</code>。Fractional intensity threshold 可以从 0.40 试起，选 Run robust brain centre estimation，在 Advanced options 勾选 Output binary brain mask image，点击 Go。</p>
+<p>打开 <strong>BET Brain Extraction</strong>。输入 <code>anat/T1w.nii.gz</code>，输出前缀填写 <code>work_pvs/T1w_brain</code>。Fractional intensity threshold 可以从 0.40 试起，选 Robust brain centre estimation，在 Advanced options 勾选 Output binary brain mask image，点击 Go。</p>
+<div class="steps"><figure class="step" data-label=""><img alt="BET · 选择 Robust brain centre estimation，设 0.40，在 Advanced options 中勾选输出二值脑掩膜。" height="370" src="assets/steps/bet.png" width="615"/><figcaption>BET · 选择 Robust brain centre estimation，设 0.40，在 Advanced options 中勾选输出二值脑掩膜。</figcaption></figure></div>
+<p>用命令计算时执行下面这一行。</p>
+<pre><code class="language-bash">(cd subjects/Sub01/work_pvs &amp;&amp; bet ../anat/T1w.nii.gz T1w_brain -R -f 0.40 -m)
+</code></pre>
+<p>两种方式完成后，都可以这样打开叠图检查脑轮廓。</p>
 <pre><code class="language-bash">(cd subjects/Sub01/work_pvs &amp;&amp; fsleyes ../anat/T1w.nii.gz T1w_brain_mask.nii.gz -cm red -a 35) &amp;
 </code></pre>
 <p>滚动检查脑顶、额颞底和小脑。若明显切掉脑组织或包含大片眼眶、颈部，先调整提取设置，复查后再继续。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/structural/bet.html" rel="noopener" target="_blank">BET 说明</a></p>
@@ -71,12 +76,18 @@
 </tr>
 </tbody>
 </table></div>
+<div class="steps"><figure class="step" data-label=""><img alt="FAST · 上方输入去颅骨的 T1。下方填写输出前缀，确认 3 类、Partial volume maps 和 Restored input。" height="388" src="assets/steps/fast.png" width="566"/><figcaption>FAST · 上方输入去颅骨的 T1。下方填写输出前缀，确认 3 类、Partial volume maps 和 Restored input。</figcaption></figure></div>
+<p>对应命令如下。</p>
+<pre><code class="language-bash">(cd subjects/Sub01/work_pvs &amp;&amp; fast -t 1 -n 3 -B -o T1w_brain T1w_brain.nii.gz)
+</code></pre>
 <p>在这个 T1 设置下，pve_0 估计脑脊液成分，pve_2 估计白质成分。打开 pve_2，检查高值区是否主要落在白质。再检查 restore 图中同类组织的亮度是否仍有明显不均匀。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/structural/fast.html" rel="noopener" target="_blank">FAST 说明</a></p>
 <h2 id="segmentation-h3">FIRST 定位核团</h2>
 <p>仍然用 BET 的输出。<code>-b</code> 表示输入已去颅骨。运行完毕后确认标签文件和配准矩阵都已生成。</p>
 <pre><code class="language-bash">(cd subjects/Sub01/work_pvs &amp;&amp; run_first_all -i T1w_brain.nii.gz -b -o T1_first)
 </code></pre>
-<p>叠加标签图，检查双侧核团的位置和边缘。FAST 提供组织成分，FIRST 进一步标明具体结构。脚本用双侧尾状核、壳核和苍白球建立 BG 搜索区，再从白质范围扣除 FIRST 标出的结构。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/structural/first.html" rel="noopener" target="_blank">FIRST 说明</a></p><div class="pager"><a href="setup.html"><small>上一章</small>安装与文件准备</a><a href="registration.html"><small>下一章</small>FLAIR 配准</a></div></article></main>
+<p>在 FSLeyes 中打开原 T1，叠加 <code>T1_first_all_fast_firstseg.nii.gz</code>，选 Label，调低不透明度，对照侧脑室看双侧核团的位置。保留 <code>T1w_brain_to_std_sub.mat</code>，供后续脚本把标准空间的图谱映回个体 T1。FIRST 的标签已经在个体 T1 网格上。</p>
+<div class="steps"><figure class="step" data-label=""><img alt="从左到右看同一轴位的 BET 轮廓、FAST 白质成分、FIRST 标签。右图只着色显示本流程选用的核团。" height="688" src="assets/steps/segmentation.png" width="1741"/><figcaption>从左到右看同一轴位的 BET 轮廓、FAST 白质成分、FIRST 标签。右图只着色显示本流程选用的核团。</figcaption></figure></div>
+<p>FAST 提供组织成分，FIRST 进一步标明具体结构。脚本用双侧尾状核、壳核和苍白球建立 BG 搜索区，再从白质范围扣除 FIRST 标出的结构。<a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/structural/first.html" rel="noopener" target="_blank">FIRST 说明</a></p><div class="pager"><a href="setup.html"><small>上一章</small>安装与文件准备</a><a href="registration.html"><small>下一章</small>FLAIR 配准</a></div></article></main>
 <aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
 </div>
 <dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
