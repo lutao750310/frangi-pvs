@@ -3,6 +3,7 @@ from pathlib import Path
 import base64,html,re,json,zipfile,shutil,hashlib,struct
 from bs4 import BeautifulSoup as Soup
 from markdown import markdown
+import alps_public
 base=Path(__file__).resolve().parent
 theme=base/'theme'
 out=base/'docs'
@@ -51,9 +52,8 @@ def review_sheet():
     url=base64.b64encode(header.encode('utf-8-sig')).decode('ascii')
     return f'<p><a download="复核疑点记录.csv" href="data:text/csv;charset=utf-8;base64,{url}">下载空白复核疑点记录表（CSV）</a></p>'
 
-def install_screens(directory):
+def install_screens(directory, src=theme/"steps"):
     """Only copy individually reviewed screenshots. No subject directories are read."""
-    src=theme/'steps'
     approved={}
     for line in (src/'checked.sha256').read_text().splitlines():
         digest,name=line.split()
@@ -86,7 +86,7 @@ def install_screens(directory):
         shutil.copyfile(src/name,directory/name)
     return approved
 
-def step_figures(s,screens):
+def step_figures(s,screens, source='../theme/steps/'):
     # Adjacent Markdown images form a comparison. Without JS every frame is visible.
     for group in s.select('p:has(> img)'):
         images=group.find_all('img',recursive=False)
@@ -95,7 +95,7 @@ def step_figures(s,screens):
         group['class']='steps'
         for im in images:
             name=Path(im['src']).name
-            if im['src']!='../theme/steps/'+name or name not in screens:
+            if im['src']!=source+name or name not in screens:
                 raise ValueError(f'Unknown screenshot: {name}')
             width,height=screens[name]
             im['src']='assets/steps/'+name
@@ -109,17 +109,26 @@ def step_figures(s,screens):
             cap.string=im['alt']
             figure.append(cap)
 
-def enrich(s,slug,screens):
-    step_figures(s,screens)
+def enrich(s,slug,screens,alps=False):
+    source='../../theme/alps/steps/' if alps else '../theme/steps/'
+    step_figures(s,screens,source)
     for tab in s.select('table'):tab.wrap(s.new_tag('div',attrs={'class':'scroll'}))
-    for i,hh in enumerate(s.select('h2,h3')): hh['id']=slug+'-h'+str(i+1)
+    for i,hh in enumerate(s.select('h2,h3')): hh.attrs.setdefault('id',slug+'-h'+str(i+1))
     for el in s.select('a[href]'):
         if el['href']=='../docs/PVS_Frangi.zip':el['href']='PVS_Frangi.zip'
-        if el['href'].endswith('.md'):el['href']=el['href'][:-3]+'.html'
+        if el['href']=='../../docs/alps/ALPS_SingleMask.zip':
+            el['href']='ALPS_SingleMask.zip'
+            el['download']='ALPS_SingleMask.zip'
+        el['href']=re.sub(r'^([a-z-]+)[.]md(?=#|$)',r'\1.html',el['href'])
         if el['href'].startswith('https://'):el['rel']='noopener';el['target']='_blank'
     return s
 def shell(**kw):
     page=read('template.html')
+    kw.setdefault('brand','Frangi PVS')
+    kw.setdefault('edition','v2.2')
+    kw.setdefault('description','Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。')
+    kw.setdefault('other','')
+    kw.setdefault('privacy','')
     for k,v in kw.items():page=page.replace('%%'+k+'%%',v)
     return page
 def build():
@@ -134,24 +143,71 @@ def build():
     with zipfile.ZipFile(out/'PVS_Frangi.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
         for name in 'Frangi.py Review.py T1_grid_check.py review_export.py panel_text.py batch.py check.py check_inputs.sh controls.py domains.sh engine.py launch.sh layers.py run_frangi.py'.split():
             z.write(base/'software/PVS_Frangi'/name,'PVS_Frangi/'+name)
+    build_pages(chapters, out, screens)
+    alps_dir=out/'alps'
+    alps_assets=alps_dir/'assets'
+    alps_assets.mkdir(parents=True,exist_ok=True)
+    reviewed=install_screens(alps_assets/'steps', theme/'alps'/'steps')
+    for f in ['brand.svg','lesson.js','lesson.css']:
+        shutil.copyfile(theme/'alps'/f, alps_assets/f)
+    with zipfile.ZipFile(alps_dir/'ALPS_SingleMask.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
+        for name in ['ALPS_SingleMask.py','alps.py','launch.sh','README.md']:
+            src=base/'software'/'ALPS_SingleMask'/name
+            if src.is_symlink():raise ValueError(name)
+            info=zipfile.ZipInfo('ALPS_SingleMask/'+name)
+            info.external_attr=(0o100755 if name=='launch.sh' else 0o100644)<<16
+            z.writestr(info, src.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+    build_pages(alps_public.CHAPTERS, alps_dir, reviewed, alps=True)
+
+
+def build_pages(book, directory, screens, alps=False):
+    source=base/'chapters'
+    assets='assets/' if not alps else '../assets/'
+    css=f'<link rel="stylesheet" href="{assets}main.css">'
+    js=f'<script src="assets/search.js"></script><script src="{assets}main.js"></script>'
+    options=dict(other='<a class="course" href="alps/index.html">DTI-ALPS</a>')
+    package='PVS_Frangi.zip'
+    label='下载脚本'
+    if alps:
+        source=source/'alps'
+        css+='<link rel="stylesheet" href="assets/lesson.css">'
+        js+='<script src="assets/lesson.js"></script>'
+        package='ALPS_SingleMask.zip'
+        label='下载面板'
+        options=dict(brand='DTI-ALPS',edition='单掩膜实操',
+            description='在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。',
+            other='<a class="course" href="../index.html">Frangi PVS</a>',
+            privacy="""<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">""")
+    download_name='下载单掩膜面板' if alps else '下载脚本包'
     search=[]
-    for i,(slug,group,title) in enumerate(chapters):
-        md=(base/'chapters'/(slug+'.md')).read_text(encoding='utf8')
-        h=markdown(md,extensions=['tables','fenced_code','sane_lists'])
-        h=h.replace('<!-- review-sheet -->',review_sheet())
-        s=enrich(Soup(h.replace('<!-- strip -->',strip()).replace('<!-- experiment -->',experiment()),'html.parser'),slug,screens)
+    used=set()
+    for i,(slug,group,title) in enumerate(book):
+        md=(source/(slug+'.md')).read_text(encoding='utf8')
+        extensions=['tables','fenced_code','sane_lists']
+        if alps:extensions.append('attr_list')
+        h=markdown(md,extensions=extensions)
+        if alps:
+            h=alps_public.insert_exercises(h)
+        else:
+            h=h.replace('<!-- review-sheet -->',review_sheet())
+            h=h.replace('<!-- strip -->',strip()).replace('<!-- experiment -->',experiment())
+        s=enrich(Soup(h,'html.parser'),slug,screens,alps)
+        if alps and slug=='place':alps_public.colour_labels(s)
+        used.update(Path(im['src']).name for im in s.select('figure.step img'))
         for head in s.select('h1,h2,h3'):
             txt=[]
             for tag in head.next_siblings:
                 if tag.name in ('h1','h2','h3'):break
-                if tag.name:txt.append(tag.get_text(' ',strip=True))
+                if tag.name and tag.name!='script':txt.append(tag.get_text(' ',strip=True))
             url=slug+'.html'+('#'+head['id'] if head.has_attr('id') else '')
             search.append(dict(title=head.get_text(),where=url,excerpt=' '.join(txt)))
-        article=f'<article id="{slug}"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>{group}</div>{s}{pager(chapters,i)}</article>'
-        page=shell(nav=nav(chapters,i),title=s.h1.get_text(),home='index.html',content=article,
-            icon='assets/brand.svg',css='<link rel="stylesheet" href="assets/main.css">',
-            script='<script src="assets/search.js"></script><script src="assets/main.js"></script>',
-            download='<a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a>')
-        (out/(slug+'.html')).write_text(page,encoding='utf8')
-    (assets/'search.js').write_text('window.manualIndex='+json.dumps(search,ensure_ascii=False)+';',encoding='utf8')
+        article_id='overview' if alps and slug=='index' else slug
+        article=f'<article id="{article_id}"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>{group}</div>{s}{pager(book,i)}</article>'
+        page=shell(nav=nav(book,i),title=s.h1.get_text(),home='index.html',content=article,
+            icon='assets/brand.svg',css=css,script=js,**options,
+            download=f'<a href="{package}" download aria-label="{download_name}"><svg><use href="#download"/></svg><span>{label}</span></a>')
+        if '%%' in page:raise ValueError('Unresolved template tokens in '+slug)
+        (directory/(slug+'.html')).write_text(page,encoding='utf8')
+    if alps and used!=set(screens):raise ValueError('Unused images: '+str(set(screens)-used))
+    (directory/'assets'/'search.js').write_text('window.manualIndex='+json.dumps(search,ensure_ascii=False)+';',encoding='utf8')
 if __name__=='__main__':build()

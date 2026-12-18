@@ -1,0 +1,64 @@
+article{min-width:0}
+:root{--ok:#076953;--warning:#983614}
+:root[data-mode=dark]{--ok:#94e2ca;--warning:#ffbc98}
+.top .right a{font-weight:550}
+nav a{font-variant-numeric:tabular-nums}
+.crumb a{color:var(--sub);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+figure img{height:auto}
+.steps .step img{max-height:min(78svh,745px)}
+#overview h1+p{margin-bottom:20px}
+#overview .steps{margin-bottom:10px}
+#overview .steps img{width:100%;max-height:none}
+#overview .steps figcaption{max-width:none;text-align:left}
+#overview h2:first-of-type{margin-top:22px}
+#overview h2:first-of-type+ul{list-style:none;padding:0}
+#overview h2:first-of-type+ul li{margin:0;padding:10px 0;border-bottom:1px solid var(--rule)}
+#overview h2:first-of-type+ul strong{display:inline-block;min-width:14em}
+td,article a,li,output,summary{overflow-wrap:anywhere}
+h1,h2{letter-spacing:0;line-height:1.45}
+.steps button[aria-pressed=true],.practice button[aria-pressed=true]{color:var(--blue);background:var(--wash);border-color:var(--blue);font-weight:600}
+.steps button:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,.filepick:focus-within{outline:2px solid var(--blue);outline-offset:3px}
+.page-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.practice,details{margin:22px 0;padding:15px 18px;border-left:3px solid var(--blue);background:var(--soft);font-size:15px}
+.practice p{margin:0 0 10px}
+summary{cursor:pointer;color:var(--blue);font-weight:600}
+.practice button,.filepick{background:var(--bg);display:inline-block;border:1px solid var(--rule);border-radius:4px;padding:4px 11px;font-size:14px;line-height:1.9;cursor:pointer}
+.practice button:hover,.filepick:hover{border-color:var(--blue)}
+.practice table,details table{font-variant-numeric:tabular-nums;background:var(--bg);margin:10px 0}
+.practice table th,details th{background:var(--wash)}
+.practice td,details td{color:var(--ink)}
+.practice output{display:block;margin:10px 0 0;color:var(--ok)}
+.practice output.alert{color:var(--warning)}
+.filepick{position:relative;overflow:hidden}
+.filepick input{position:absolute;inset:0;cursor:pointer;opacity:0;max-width:100%}
+.resultTable{overflow:auto;margin-top:12px}
+.resultTable td:first-child{min-width:0}
+.highlight td{background:var(--wash);font-weight:600}
+#place tr .badge{width:1.6rem;height:1.6rem;line-height:1.6rem;text-align:center;display:inline-block;border-radius:4px;color:#122130;font-weight:650}
+#place h2:first-of-type+ol>li::marker{color:var(--blue);font-weight:700}
+@media(max-width:600px){
+.practice,details{padding:12px}
+.practice th,.practice td{padding:6px 4px;font-size:12px}
+.steps img{max-width:100%;height:auto}
+#overview h2:first-of-type+ul strong{display:block}
+.pager{gap:8px}
+.pager a{font-size:13px}
+.step-controls{gap:6px 10px}
+}
+@media print{.page-tools,#try,summary{display:none}#overview .steps img{max-height:375px;width:auto}article .steps .step img{max-height:345px}table{font-size:9pt}td,th{padding:5px}}
+
+@media(max-width:600px){
+ .scroll th{white-space:normal}
+ .scroll td:first-child{min-width:46px}
+ #place .scroll td,#place .scroll th{padding:8px 4px}
+ #place th:first-child,#place td:first-child{min-width:36px}
+ #place th:nth-child(2){min-width:62px}
+ #place th:nth-child(3){min-width:86px}
+ #place td:last-child{font-variant-numeric:tabular-nums}
+ #place .step-controls div{gap:4px}
+ #place .step-controls button{padding:6px 5px;font-size:12px}
+ #prep .scroll td:first-child,#outputs .scroll td:first-child{width:38%}
+}
+#overview .steps figcaption{color:var(--sub)}
+@media print{.steps .step[hidden],article[hidden]{display:block!important}#shiftSummary:not([open]){display:block}}

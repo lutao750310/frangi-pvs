@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>只移动画偏的那一块 · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">单掩膜实操</span><a class="course" href="../index.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_SingleMask.zip" download aria-label="下载单掩膜面板"><svg><use href="#download"/></svg><span>下载面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html" aria-current="page">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
+<main><article id="move"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>单掩膜实操</div><h1>只移动画偏的那一块</h1>
+<p>以标签 3「右投射」为例。重新定位会把旧的 3 号方块移走，标签 1、2、4 留在原处。</p>
+<h2 id="move-h1">在 FSLeyes 里改一次</h2>
+<ol>
+<li>点第 3 行「定位」，再点「隐藏掩膜」。滚动看上下邻层，判断原位置是否靠近蓝绿交界。看完回到目标层。</li>
+<li>在轴位图点新中心，确认十字线移动。<strong>仍然点第 3 行</strong>的「移至十字线」。面板会重新显示掩膜。</li>
+<li>如果选错位置，点「撤销移动」恢复上一次面板操作。若与另一区重叠，面板会拒绝这次移动，原位置仍在。</li>
+</ol>
+<div class="steps"><figure class="step" data-label="重新选中心"><img alt="这里演示从 X=97 移到 X=98。点图只是在选位置，点第 3 行「移至十字线」才真正搬动方块。" height="918" src="assets/steps/select-again.png" width="1534"/><figcaption>这里演示从 X=97 移到 X=98。点图只是在选位置，点第 3 行「移至十字线」才真正搬动方块。</figcaption></figure>
+<figure class="step" data-label="移动后"><img alt="第 3 行中心变为 (98, 120, 32)。原计算值已清空，要重新检查、计算。" height="651" src="assets/steps/moved.png" width="512"/><figcaption>第 3 行中心变为 (98, 120, 32)。原计算值已清空，要重新检查、计算。</figcaption></figure>
+<figure class="step" data-label="重叠被拦截"><img alt="示范把标签 3 移到标签 4 上。红字提示有重叠，原有四区不变。" height="650" src="assets/steps/overlap.png" width="512"/><figcaption>示范把标签 3 移到标签 4 上。红字提示有重叠，原有四区不变。</figcaption></figure></div>
+<h2 id="move-lab">试着移动一个体素</h2>
+<p>先切换下图，观察方块与蓝绿交界的相对位置，再展开结果。两个位置只差约 0.94 mm。下方只展示 Demo-A 两次计算的对照摘要，不会修改你的掩膜。</p>
+<div class="steps"><figure class="step" data-label="X = 97"><img alt="位置 A。右投射中心在 (97, 120, 32)，更靠近外侧的绿色区域。" height="872" src="assets/steps/x-97.png" width="1006"/><figcaption>位置 A。右投射中心在 (97, 120, 32)，更靠近外侧的绿色区域。</figcaption></figure>
+<figure class="step" data-label="X = 98"><img alt="位置 B。右投射中心在 (98, 120, 32)，其余三个方块没动。" height="872" src="assets/steps/x-98.png" width="1006"/><figcaption>位置 B。右投射中心在 (98, 120, 32)，其余三个方块没动。</figcaption></figure></div>
+<details id="shiftSummary"><summary>查看两次实测结果</summary>
+<div class="scroll"><table>
+<tr><th>右投射 X</th><th>平均 FA</th><th>平均绝对 Vz</th><th>右侧 ALPS</th><th>双侧均值</th></tr>
+<tr data-x="97"><td>97</td><td>0.414</td><td>0.719</td><td>1.2373</td><td>1.4697</td></tr>
+<tr data-x="98"><td>98</td><td>0.441</td><td>0.792</td><td>1.3171</td><td>1.5096</td></tr>
+</table></div>右投射中心从 97 移到 98 后，右侧指数增加约 6.45%，左侧仍为 1.7021。高亮行对应上面所选的位置。</details>
+<p>位移前后的差值说明选点敏感。请先按解剖位置和方向决定落点，再看指数。不要为了让结果更高或更接近老师的数字而来回移动。</p>
+<h2 id="move-h3">为什么还要看邻层</h2>
+<div class="steps"><figure class="step" data-label="Z = 31"><img alt="同一 X、Y 坐标的下一层。观察蓝色带与周围结构。" height="872" src="assets/steps/z-31.png" width="1006"/><figcaption>同一 X、Y 坐标的下一层。观察蓝色带与周围结构。</figcaption></figure>
+<figure class="step" data-label="Z = 32"><img alt="回到示例层面，确认十字线在选定区域。" height="872" src="assets/steps/z-32.png" width="1006"/><figcaption>回到示例层面，确认十字线在选定区域。</figcaption></figure>
+<figure class="step" data-label="Z = 33"><img alt="换到另一相邻层。看完邻层要回到选定层，再点「移至十字线」。" height="872" src="assets/steps/z-33.png" width="1006"/><figcaption>换到另一相邻层。看完邻层要回到选定层，再点「移至十字线」。</figcaption></figure></div>
+<p>修改完先复核，之后<strong>重新保存掩膜、确认并计算、另存 CSV</strong>。旧的磁盘文件不会因为面板上的移动而自动更新。</p><div class="pager"><a href="place.html"><small>上一章</small>04　放置四个 ROI</a><a href="qc.html"><small>下一章</small>06　方向复核</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>操作卡住时，按现象查 · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">单掩膜实操</span><a class="course" href="../index.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_SingleMask.zip" download aria-label="下载单掩膜面板"><svg><use href="#download"/></svg><span>下载面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html" aria-current="page">08　现场排错</a></nav>
+<main><article id="help"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>结果与排错</div><h1>操作卡住时，按现象查</h1>
+<h2 id="help-h1">只有一张掩膜，软件却让我选四张</h2>
+<p>看窗口标题，应为 <strong>DTI-ALPS 单掩膜</strong>。点 File → Run script，选择 <code>ALPS_SingleMask/ALPS_SingleMask.py</code>。旧四文件面板和旧的 <code>calc_alps.sh</code> 不适用于这张多标签图。</p>
+<h2 id="help-h2">面板是空的，或点不了「放在十字线」</h2>
+<p>先用「浏览」补齐本例张量、FA 和 V1。点「新建空白掩膜」或选择已有四区掩膜，确认四张图的空间一致。若启用了 Tools → Edit mode，先退出编辑模式。点击轴位图只移动光标，还需点击对应行的按钮。</p>
+<h2 id="help-h3">掩膜看不见，或者四块颜色不对</h2>
+<p>选中正确的四区图层，在面板切换「隐藏掩膜 / 显示掩膜」，再点行尾「定位」。请检查所选图层的数值，四区各自应为 1、2、3、4。单纯改颜色不会改变标签。放大后找不到位置时，先调回全脑视图再定位。</p>
+<h2 id="help-h4">提示与其他区重叠，或体素数不对</h2>
+<p>被拒绝的移动不会覆盖其他区。先分别点两行的「定位」，确认要移动的是哪个。若使用过原生画笔，可能已覆盖邻区。回看所有区域，必要时逐区重新放置。不要靠取消单层检查消除警告。</p>
+<h2 id="help-h5">跨层、方向或左右次序被提示</h2>
+<p>换层找位置后可能忘了回到原层。先比四行 Z，按本课程统一到同一合适层面。面板检查的是左右相对次序，仍要核实图上的 R/L。方向异常参考 <a href="qc.html">Demo-B 复核示例</a>。</p>
+<h2 id="help-h6">重新打开或改完以后，原数字没了</h2>
+<p>用「浏览」选择上次保存的 <code>roi_ALPS.nii.gz</code>。若另存过版本，手动选定正确版本。面板会在输入改变时清空旧结果，重新检查、计算并另存 CSV 即可。只剩 CSV 时可据坐标回查，但表格不能代替掩膜。</p>
+<h2 id="help-h7">只能用 FSLeyes 原生画笔时</h2>
+<p>选择三维 FA 作模板，在 Tools → Edit mode 中新建一次空白 3D 掩膜，确认当前图层是新图。选 Draw、2D、Selection size 3，按 1 左投射、2 左联合、3 右投射、4 右联合依次修改 Fill value，在轴位图各点一次。最后只保存一张标签图。退出 Edit mode，交给单掩膜面板检查与计算。</p>
+<p>原生画笔可以覆盖已有标签，画错可用撤销或橡皮擦。参见 <a href="https://pages.fmrib.ox.ac.uk/fsl/fsleyes/fsleyes/userdoc/editing_images.html" rel="noopener" target="_blank">FSLeyes 编辑说明</a>。</p>
+<h2 id="help-h8">练习机上没有示例数据</h2>
+<p><a download="ALPS_SingleMask.zip" href="ALPS_SingleMask.zip">下载面板</a>后可在 FSLeyes 中操作自己的影像。完整 MRI、真实掩膜和原始结果表不随公开版分发。没有图像时，可用<a href="place.html">四区放置图</a>、<a href="qc.html">方向复核题</a>和<a href="outputs.html">模拟读表</a>跟练。</p>
+<p><a href="index.html">回到开头</a></p><div class="pager"><a href="outputs.html"><small>上一章</small>07　保存与读表</a><span></span></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>

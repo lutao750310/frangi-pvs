@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>校正 DWI，拟合扩散张量 · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">单掩膜实操</span><a class="course" href="../index.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_SingleMask.zip" download aria-label="下载单掩膜面板"><svg><use href="#download"/></svg><span>下载面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html" aria-current="page">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
+<main><article id="fit"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>影像预处理</div><h1>校正 DWI，拟合扩散张量</h1>
+<p>这一步最容易选错的是 <strong>Gradient directions</strong>。Eddy 读原始方向表，DTIFIT 读 Eddy 随头动旋转后的方向表。</p>
+<h2 id="fit-h1">给 Eddy 准备两个文本文件</h2>
+<p>用纯文本编辑器在 <code>work_fsl</code> 里新建下面两份文件。先从采集记录确认这批 DWI 的设置。示例假设所有卷使用同一个设置。<code>acqparams.txt</code> 一行四个数，<code>index.txt</code> 一行 31 个 1，表示每卷都用第一行采集设置。已存在文件时先核实，不要覆盖其他病例的参数。</p>
+<pre><code class="language-bash">cat acqparams.txt
+wc -w index.txt
+fslval ../dwi_alps/dwi_b1000.nii.gz dim4
+</code></pre>
+<p>上面三条命令用于核对。<code>acqparams.txt</code> 的前三列表示 DWI 图像轴上的相位编码方向与正负号，第四列是总读出时间（秒）。<code>index.txt</code> 的数字个数应等于 DWI 卷数，每个数字对应前一个文件的行号，从 1 开始。</p>
+<blockquote>
+<p><strong>先核实采集信息。</strong> 课堂旧记录中的 <code>0 1 0 0.05</code> 是假设值，原始相位编码方向和总读出时间未能独立确认。不要从 FLAIR 推断或直接照抄。若有多种采集设置，按实际顺序填写各卷的行号。本例没有反向 b0 或场图，未做磁敏感畸变校正。</p>
+</blockquote>
+<h2 id="fit-h2">Eddy 填写与验收</h2>
+<p>在 FSL 主菜单点 <strong>FDT diffusion</strong>，顶部选择 <strong>Eddy current &amp; motion correction / Outlier detection</strong>。填完先对照下图，再点 Go。</p>
+<div class="steps"><figure class="step" data-label="Eddy"><img alt="输入原始 DWI、脑掩膜、原 bvec 和 bval、两个文本文件。Topup basename 留空，输出前缀写 eddy_corr。" height="356" src="assets/steps/eddy.png" width="538"/><figcaption>输入原始 DWI、脑掩膜、原 bvec 和 bval、两个文本文件。Topup basename 留空，输出前缀写 eddy_corr。</figcaption></figure></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>栏目</th>
+<th>选择的文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diffusion weighted data</td>
+<td><code>../dwi_alps/dwi_b1000.nii.gz</code></td>
+</tr>
+<tr>
+<td>Binary brain mask</td>
+<td><code>nodif_brain_mask.nii.gz</code></td>
+</tr>
+<tr>
+<td>Gradient directions</td>
+<td><code>../dwi_alps/dwi_b1000.bvec</code></td>
+</tr>
+<tr>
+<td>b values</td>
+<td><code>../dwi_alps/dwi_b1000.bval</code></td>
+</tr>
+<tr>
+<td>Acquisition parameters file</td>
+<td><code>acqparams.txt</code></td>
+</tr>
+<tr>
+<td>Index file</td>
+<td><code>index.txt</code></td>
+</tr>
+<tr>
+<td>Topup basename</td>
+<td>本例留空</td>
+</tr>
+<tr>
+<td>Output basename</td>
+<td><code>eddy_corr</code>，填写前缀，不要新建同名文件夹</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>等待时可以做什么？</strong> 查看第 03 节的方向图。Eddy 结束后确认 <code>eddy_corr.nii.gz</code> 和 <code>eddy_corr.eddy_rotated_bvecs</code> 来自同一次运行。打开校正后的 DWI 逐卷复查，并查看 <code>eddy_corr.eddy_outlier_report</code>。本例原记录 <code>--repol=False</code>，检测到了离群切片，未自动替换。</p>
+<h2 id="fit-h3">DTIFIT 保存六卷张量</h2>
+<p>在 FDT 顶部切到 <strong>DTIFIT Reconstruct diffusion tensors</strong>，勾选 <strong>Specify input files manually</strong>。展开 Advanced Options，本机界面中的 <strong>Do not save tensor 保持不勾选</strong>。</p>
+<div class="steps"><figure class="step" data-label="DTIFIT"><img alt="看中间一行 Gradient directions，文件结尾是 .eddy_rotated_bvecs。点 Go 前再次确认最下方 Do not save tensor 未勾选。" height="366" src="assets/steps/dtifit.png" width="538"/><figcaption>看中间一行 Gradient directions，文件结尾是 .eddy_rotated_bvecs。点 Go 前再次确认最下方 Do not save tensor 未勾选。</figcaption></figure></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>栏目</th>
+<th>选择的文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diffusion weighted data</td>
+<td><code>eddy_corr.nii.gz</code></td>
+</tr>
+<tr>
+<td>BET binary brain mask</td>
+<td><code>nodif_brain_mask.nii.gz</code></td>
+</tr>
+<tr>
+<td>Output basename</td>
+<td><code>dti</code></td>
+</tr>
+<tr>
+<td>Gradient directions</td>
+<td><strong><code>eddy_corr.eddy_rotated_bvecs</code></strong></td>
+</tr>
+<tr>
+<td>b values</td>
+<td><code>../dwi_alps/dwi_b1000.bval</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>结束后检查文件。第一条应看到三份图像，第二条应返回 6，第三条应返回 3。</p>
+<pre><code class="language-bash">ls -lh dti_tensor.nii.gz dti_FA.nii.gz dti_V1.nii.gz
+fslval dti_tensor dim4
+fslval dti_V1 dim4
+</code></pre>
+<h2 id="fit-h4">命令行备选</h2>
+<p>下面两条命令分别对应上面的 Eddy 和 DTIFIT，已用 GUI 完成的步骤不用重复。不要让 GUI 和终端同时写入同一个前缀。参数选项与本次使用的 FSL 配套，其他版本以本机说明为准。</p>
+<pre><code class="language-bash">eddy --imain=../dwi_alps/dwi_b1000.nii.gz --mask=nodif_brain_mask.nii.gz \
+  --bvecs=../dwi_alps/dwi_b1000.bvec --bvals=../dwi_alps/dwi_b1000.bval \
+  --acqp=acqparams.txt --index=index.txt --out=eddy_corr
+</code></pre>
+<pre><code class="language-bash">dtifit -k eddy_corr.nii.gz -o dti -m nodif_brain_mask.nii.gz \
+  -r eddy_corr.eddy_rotated_bvecs -b ../dwi_alps/dwi_b1000.bval --save_tensor
+</code></pre>
+<p>软件说明可查 <a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/diffusion/eddy/users_guide/index.html" rel="noopener" target="_blank">FSL Eddy 输入和输出</a> 与 <a href="https://fsl.fmrib.ox.ac.uk/fsl/docs/diffusion/dtifit.html" rel="noopener" target="_blank">DTIFIT 张量定义</a>。</p><div class="pager"><a href="prep.html"><small>上一章</small>01　准备与 BET</a><a href="orient.html"><small>下一章</small>03　打开面板与选层</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>

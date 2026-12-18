@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>保存一张掩膜，读懂一行 CSV · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">单掩膜实操</span><a class="course" href="../index.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_SingleMask.zip" download aria-label="下载单掩膜面板"><svg><use href="#download"/></svg><span>下载面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html" aria-current="page">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
+<main><article id="outputs"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>结果与排错</div><h1>保存一张掩膜，读懂一行 CSV</h1>
+<p>保存掩膜和导出数值是两个动作。面板按当前内存里的图层计算。<strong>离开本例前，确认磁盘上的掩膜和表格来自同一次定位。</strong></p>
+<h2 id="outputs-h1">先保存，再计算</h2>
+<ol>
+<li>点「保存掩膜」，进入本例的 <code>work_fsl</code>，保存为 <code>roi_ALPS.nii.gz</code>。要保留第一次结果时，用一个新文件名，例如 <code>roi_ALPS_v2.nii.gz</code>。</li>
+<li>点「确认并计算」，核对左右及双侧数值。底部「导出编号」填写脱敏编号，例如 <code>Demo-A</code>。</li>
+<li>点「导出 CSV」，在同一个目录保存 <code>ALPS_result.csv</code>。若掩膜用了版本号，表格也用相同版本号。每例单独保存。</li>
+</ol>
+<div class="steps"><figure class="step" data-label="① 保存掩膜"><img alt="核对面板反馈「掩膜已保存为 roi_ALPS.nii.gz」。只保存这一次就包含四区。" height="652" src="assets/steps/saved.png" width="512"/><figcaption>核对面板反馈「掩膜已保存为 roi_ALPS.nii.gz」。只保存这一次就包含四区。</figcaption></figure>
+<figure class="step" data-label="② 确认并计算"><img alt="上半部看四区和方向，下半部有八个扩散系数及三个指数。检查底部的导出编号。" height="909" src="assets/steps/calculate.png" width="512"/><figcaption>上半部看四区和方向，下半部有八个扩散系数及三个指数。检查底部的导出编号。</figcaption></figure>
+<figure class="step" data-label="③ 导出 CSV"><img alt="确认提示已导出 ALPS_result.csv。面板的系数以 10⁻³ mm²/s 显示，CSV 按 mm²/s 写入。" height="909" src="assets/steps/export.png" width="512"/><figcaption>确认提示已导出 ALPS_result.csv。面板的系数以 10⁻³ mm²/s 显示，CSV 按 mm²/s 写入。</figcaption></figure></div>
+<h2 id="read-result">把 CSV 的一行拆开看</h2>
+<p>先找编号和质控备注，再看左右指数，最后回查坐标和扩散系数。</p>
+<p><strong>独立读表练习。</strong> 下载下方模拟 CSV，用 Excel 或 LibreOffice 打开，再让网页复算一次。练习表使用虚构的坐标和系数，数值与上方 Demo-A 截图不同。将一项指数改错后重新选表，观察页面如何提示。</p>
+<p><a download="ALPS_simulated.csv" href="data:text/csv;charset=utf-8;base64,77u/c3ViamVjdF9pZCxsYXllcl90ZW5zb3IsbGF5ZXJfRkEsbGF5ZXJfVjEsbGF5ZXJfTF9wcm9qLGxheWVyX0xfYXNzb2MsbGF5ZXJfUl9wcm9qLGxheWVyX1JfYXNzb2Msdm94X0xfcHJvaixMX3Byb2pfeCxMX3Byb2pfeSxMX3Byb2pfeixGQV9MX3Byb2osbWVhbl9hYnNfVnhfTF9wcm9qLG1lYW5fYWJzX1Z5X0xfcHJvaixtZWFuX2Fic19Wel9MX3Byb2osdm94X0xfYXNzb2MsTF9hc3NvY194LExfYXNzb2NfeSxMX2Fzc29jX3osRkFfTF9hc3NvYyxtZWFuX2Fic19WeF9MX2Fzc29jLG1lYW5fYWJzX1Z5X0xfYXNzb2MsbWVhbl9hYnNfVnpfTF9hc3NvYyx2b3hfUl9wcm9qLFJfcHJval94LFJfcHJval95LFJfcHJval96LEZBX1JfcHJvaixtZWFuX2Fic19WeF9SX3Byb2osbWVhbl9hYnNfVnlfUl9wcm9qLG1lYW5fYWJzX1Z6X1JfcHJvaix2b3hfUl9hc3NvYyxSX2Fzc29jX3gsUl9hc3NvY195LFJfYXNzb2NfeixGQV9SX2Fzc29jLG1lYW5fYWJzX1Z4X1JfYXNzb2MsbWVhbl9hYnNfVnlfUl9hc3NvYyxtZWFuX2Fic19Wel9SX2Fzc29jLGRpZmZ1c2l2aXR5X3VuaXQsTF9EeHhfcHJvaixMX0R4eF9hc3NvYyxMX0R5eV9wcm9qLExfRHp6X2Fzc29jLFJfRHh4X3Byb2osUl9EeHhfYXNzb2MsUl9EeXlfcHJvaixSX0R6el9hc3NvYyxBTFBTX0wsQUxQU19SLEFMUFNfYmlsYXRlcmFsLHFjX25vdGVzClNpbS0wMSxkdGlfdGVuc29yLGR0aV9GQSxkdGlfVjEscm9pX0FMUFMjMSxyb2lfQUxQUyMyLHJvaV9BTFBTIzMscm9pX0FMUFMjNCw5LDcyLDYwLDI0LDAuNSwwLDAsMSw5LDgwLDYwLDI0LDAuNSwwLDEsMCw5LDQ4LDYwLDI0LDAuNSwwLDAsMSw5LDQwLDYwLDI0LDAuNSwwLDEsMCxtbV4yL3MsMC4wMDA2NSwwLjAwMDc1LDAuMDAwNDgsMC4wMDAzOTUsMC4wMDA2MywwLjAwMDcyLDAuMDAwNTIsMC4wMDAzOCwxLjYsMS41LDEuNTUsCg==">下载模拟练习表 Sim-01（CSV）</a></p>
+<section class="practice" id="reader">
+<p><strong>复算一份单掩膜 CSV</strong>　请选模拟表或已脱敏的单病例导出表。只在本页读取，不上传。核对数字后仍需回看 ROI。</p>
+<div class="page-tools">
+<label class="filepick">选择本机 CSV<input accept=".csv,text/csv" aria-label="选择本机 CSV" type="file"/></label>
+<button id="reset">清除并恢复模拟表</button>
+</div><div class="resultTable"></div><output aria-live="polite"></output>
+</section><script id="rawCSV" type="text/plain">subject_id,layer_tensor,layer_FA,layer_V1,layer_L_proj,layer_L_assoc,layer_R_proj,layer_R_assoc,vox_L_proj,L_proj_x,L_proj_y,L_proj_z,FA_L_proj,mean_abs_Vx_L_proj,mean_abs_Vy_L_proj,mean_abs_Vz_L_proj,vox_L_assoc,L_assoc_x,L_assoc_y,L_assoc_z,FA_L_assoc,mean_abs_Vx_L_assoc,mean_abs_Vy_L_assoc,mean_abs_Vz_L_assoc,vox_R_proj,R_proj_x,R_proj_y,R_proj_z,FA_R_proj,mean_abs_Vx_R_proj,mean_abs_Vy_R_proj,mean_abs_Vz_R_proj,vox_R_assoc,R_assoc_x,R_assoc_y,R_assoc_z,FA_R_assoc,mean_abs_Vx_R_assoc,mean_abs_Vy_R_assoc,mean_abs_Vz_R_assoc,diffusivity_unit,L_Dxx_proj,L_Dxx_assoc,L_Dyy_proj,L_Dzz_assoc,R_Dxx_proj,R_Dxx_assoc,R_Dyy_proj,R_Dzz_assoc,ALPS_L,ALPS_R,ALPS_bilateral,qc_notes
+Sim-01,dti_tensor,dti_FA,dti_V1,roi_ALPS#1,roi_ALPS#2,roi_ALPS#3,roi_ALPS#4,9,72,60,24,0.5,0,0,1,9,80,60,24,0.5,0,1,0,9,48,60,24,0.5,0,0,1,9,40,60,24,0.5,0,1,0,mm^2/s,0.00065,0.00075,0.00048,0.000395,0.00063,0.00072,0.00052,0.00038,1.6,1.5,1.55,</script>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>列名</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>subject_id</code></td>
+<td>脱敏编号。先核对与病例目录是否匹配</td>
+</tr>
+<tr>
+<td><code>layer_L_proj</code> 等</td>
+<td><code>roi_ALPS#1</code> 表示掩膜内标签 1，<code>#2</code> 到 <code>#4</code> 同理</td>
+</tr>
+<tr>
+<td><code>vox_R_proj</code>、<code>R_proj_x/y/z</code></td>
+<td>右投射的体素数和中心坐标。按实际列名 <code>R_proj_x</code>、<code>R_proj_y</code>、<code>R_proj_z</code> 查找</td>
+</tr>
+<tr>
+<td><code>FA_R_proj</code>、<code>mean_abs_Vz_R_proj</code></td>
+<td>平均 FA 和 V1 方向分量，可用于回查位置</td>
+</tr>
+<tr>
+<td><code>ALPS_L</code>、<code>ALPS_R</code>、<code>ALPS_bilateral</code></td>
+<td>左侧、右侧、双侧平均，均无单位</td>
+</tr>
+<tr>
+<td><code>qc_notes</code></td>
+<td>方向、层面、缺少 FA 或 V1 等提示。空白仅表示没有触发面板提示</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="outputs-h3">回到 Demo-A，核对面板上的八个数</h2>
+<p>FSL DTIFIT 张量从 0 开始编号，第 0、3、5 卷为 Dxx、Dyy、Dzz。面板在各区提取均值，自动完成以下计算，无需拆分张量。</p>
+<pre><code class="language-text">单侧 ALPS = (Dxx 投射 + Dxx 联合) / (Dyy 投射 + Dzz 联合)
+双侧 ALPS = (左侧 ALPS + 右侧 ALPS) / 2
+</code></pre>
+<p>Demo-A 面板上的左侧四个数代入为 (0.615984 + 0.778349) / (0.479081 + 0.340083) ≈ <strong>1.7021</strong>。左右分别算完再平均，得到 <strong>1.5096</strong>。面板显示的扩散系数以 10⁻³ mm²/s 为单位，CSV 原值单位是 mm²/s。例如面板的 0.615984 对应表格中的 0.000615984。分子分母使用相同单位，计算比值时单位抵消。CSV 保留更多有效位，手算时最后再舍入。</p>
+<h2 id="outputs-h4">多个病例怎么用</h2>
+<p>将每个病例、每次访视、每个确定的 ROI 版本作为一行。保留编号、访视、版本、复核人、三项指数和质控备注。把待复核行分开，不把一个病例的多个修改版本当作不同受试者，也不要把左右及其均值当作三个独立观察。</p>
+<p>ALPS 反映特定白质区域内不同方向扩散率的相对关系。示范数字用于对账，不作为个人诊断阈值。方法解释可参阅 <a href="https://doi.org/10.2463/mrms.rev.2023-0175" rel="noopener" target="_blank">Taoka 等对 DTI-ALPS 的回顾</a>。</p><div class="pager"><a href="qc.html"><small>上一章</small>06　方向复核</a><a href="help.html"><small>下一章</small>08　现场排错</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>

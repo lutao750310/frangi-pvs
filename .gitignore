@@ -15,3 +15,7 @@ frangi_results/
 *.xlsx
 *.npz
 *.npy
+work_fsl/
+*.bval
+*.bvec
+*.eddy_rotated_bvecs

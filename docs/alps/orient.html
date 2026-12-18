@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>打开面板，先找侧脑室体部 · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">单掩膜实操</span><a class="course" href="../index.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_SingleMask.zip" download aria-label="下载单掩膜面板"><svg><use href="#download"/></svg><span>下载面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html" aria-current="page">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
+<main><article id="orient"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>单掩膜实操</div><h1>打开面板，先找侧脑室体部</h1>
+<p>先看清楚哪一侧、哪一层、哪一束，再放第一个点。保持 FSLeyes 的<strong>普通浏览模式</strong>，不要打开画笔。</p>
+<p>在开始前先<a download="ALPS_SingleMask.zip" href="ALPS_SingleMask.zip">下载单掩膜面板</a>，解压后保持 <code>alps.py</code> 和主脚本在同一目录。本面板按 X 左右、Y 前后、Z 上下的图像轴顺序检查，请核实影像方向和头位。</p>
+<h2 id="orient-h1">两种打开方式，选一种</h2>
+<p><strong>已经开着 FSLeyes</strong>　点 <strong>File → Add from file</strong> 加载同一病例的 <code>dti_FA.nii.gz</code> 和 <code>dti_V1.nii.gz</code>。选中 V1，图层类型设为 <strong>3-direction vector image (RGB)</strong>，Modulate by 选择 <code>dti_FA</code>。再点 <strong>File → Run script</strong>，打开 <code>ALPS_SingleMask/ALPS_SingleMask.py</code>。在面板第一行点「浏览」选 <code>dti_tensor.nii.gz</code>。</p>
+<div class="steps"><figure class="step" data-label="File 菜单"><img alt="用 Add from file 打开图像，用靠下的 Run script 运行 ALPS_SingleMask.py。不要选 Load plugin。" height="560" src="assets/steps/file-menu.png" width="570"/><figcaption>用 Add from file 打开图像，用靠下的 Run script 运行 ALPS_SingleMask.py。不要选 Load plugin。</figcaption></figure></div>
+<p><strong>从终端启动</strong>　回到培训根目录，在能看到 <code>subjects</code> 的位置另开终端。下面这条命令会加载同一次拟合的三个图层，并自动寻找已有的 <code>roi_ALPS.nii.gz</code>。</p>
+<pre><code class="language-bash">bash ALPS_SingleMask/launch.sh subjects/Demo-A/work_fsl
+</code></pre>
+<div class="steps"><figure class="step" data-label="核对输入"><img alt="前三行依次是 dti_tensor、dti_FA 和 dti_V1。首次练习时「四区掩膜」可以为空。若已有掩膜，直接选中它。" height="430" src="assets/steps/inputs.png" width="512"/><figcaption>前三行依次是 dti_tensor、dti_FA 和 dti_V1。首次练习时「四区掩膜」可以为空。若已有掩膜，直接选中它。</figcaption></figure></div>
+<blockquote>
+<p>面板允许 FA 和 V1 留空，但本课请两张都加载。没有 V1 就无法提示主方向异常。若图层同名，逐项用「浏览」核对路径，尤其注意病例与处理批次。</p>
+</blockquote>
+<h2 id="orient-h2">从三视图找到轴位层面</h2>
+<ol>
+<li>在矢状面和冠状面确认侧脑室体部，再到轴位看两侧白质。靠上下邻层核对结构连续性。</li>
+<li>选中 <code>dti_V1</code>，用图层列表的小眼睛在 FA 和方向图之间切换。需要时暂时隐藏张量灰度层，以免挡住底图。</li>
+<li>本例 <strong>Voxel location</strong> 第三格是 32。学员可以用它回到示范层。换病例重新选层，不要套用坐标。</li>
+</ol>
+<div class="steps"><figure class="step" data-label="三视图"><img alt="右侧为轴位图。先认画面边缘的 R 和 L，再看右下的 Voxel location。左边的 Coordinates 是另一套坐标。" height="780" src="assets/steps/ortho.png" width="1450"/><figcaption>右侧为轴位图。先认画面边缘的 R 和 L，再看右下的 Voxel location。左边的 Coordinates 是另一套坐标。</figcaption></figure>
+<figure class="step" data-label="同层 FA"><img alt="FA 灰度图有助于观察脑室边缘。避开脑脊液和紧贴边缘的混杂区域。" height="918" src="assets/steps/fa.png" width="1010"/><figcaption>FA 灰度图有助于观察脑室边缘。避开脑脊液和紧贴边缘的混杂区域。</figcaption></figure>
+<figure class="step" data-label="同层 V1"><img alt="顶栏的 Modulate by 为 dti_FA。红、绿、蓝分别表示左右、前后、上下方向占主导。" height="918" src="assets/steps/v1.png" width="1010"/><figcaption>顶栏的 Modulate by 为 dti_FA。红、绿、蓝分别表示左右、前后、上下方向占主导。</figcaption></figure></div>
+<h2 id="orient-h3">从内向外认两条纤维束</h2>
+<p>先找两侧脑室外侧的白质。<strong>投射区</strong>比较靠内，找以上下方向为主的蓝色带。再向外找以前后方向为主的绿色带，作为<strong>联合区</strong>。避免跨越蓝绿交界、明显混色或异常低信号位置。</p>
+<div class="steps"><figure class="step" data-label="先看底图"><img alt="图上 R 在画面左侧，表示受试者右侧。试着从中线向外各找一蓝一绿。" height="872" src="assets/steps/base.png" width="1006"/><figcaption>图上 R 在画面左侧，表示受试者右侧。试着从中线向外各找一蓝一绿。</figcaption></figure>
+<figure class="step" data-label="再看示例"><img alt="画面左半的青色小块是右投射，紫色是右联合。小方块颜色由标签决定，与底图方向色分开读。" height="872" src="assets/steps/four-areas.png" width="1006"/><figcaption>画面左半的青色小块是右投射，紫色是右联合。小方块颜色由标签决定，与底图方向色分开读。</figcaption></figure></div>
+<p>选层和头位会影响结果。关于区域位置、方向定义和重复性，参阅 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8803717/" rel="noopener" target="_blank">Taoka 等的 CHAMONIX 研究</a>。</p><div class="pager"><a href="fit.html"><small>上一章</small>02　Eddy 与 DTIFIT</a><a href="place.html"><small>下一章</small>04　放置四个 ROI</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>准备单壳 DWI 和脑掩膜 · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">单掩膜实操</span><a class="course" href="../index.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_SingleMask.zip" download aria-label="下载单掩膜面板"><svg><use href="#download"/></svg><span>下载面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html" aria-current="page">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
+<main><article id="prep"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>影像预处理</div><h1>准备单壳 DWI 和脑掩膜</h1>
+<p>这一步要得到 <code>nodif_brain_mask.nii.gz</code>。它圈定预处理的脑内范围。后面手工标记的四区掩膜另存为 <code>roi_ALPS.nii.gz</code>，两张图用途不同。</p>
+<h2 id="prep-h1">打开正确的目录</h2>
+<p>先解压<a download="ALPS_SingleMask.zip" href="ALPS_SingleMask.zip">单掩膜工具包</a>，让 <code>ALPS_SingleMask</code> 与 <code>subjects</code> 同级。工具包只含脚本和说明，请自备有使用授权的影像。以下命令从培训根目录执行，示例为 Linux 上已配置好的 FSL 与 FSLeyes。</p>
+<pre><code class="language-text">培训根目录/
+├── ALPS_SingleMask/
+│   ├── ALPS_SingleMask.py
+│   ├── alps.py
+│   └── launch.sh
+└── subjects/Demo-A/
+    ├── dwi_alps/
+    │   ├── dwi_b1000.nii.gz
+    │   ├── dwi_b1000.bval
+    │   └── dwi_b1000.bvec
+    └── work_fsl/
+</code></pre>
+<p>在根目录打开终端，进到 <code>work_fsl</code>。第 01、02 节余下的命令都在这里执行。图中的 <code>../dwi_alps/</code> 指上一层的同级输入目录，图形界面用文件选择器选到相同文件即可。</p>
+<pre><code class="language-bash">mkdir -p subjects/Demo-A/work_fsl
+cd subjects/Demo-A/work_fsl
+pwd
+fsl &amp;
+</code></pre>
+<p>本次用 <code>dwi_alps</code> 内准备好的 <strong>31 卷</strong>，由 1 卷 b0 和 30 卷 b≈1000 s/mm² 组成。<code>.bval</code> 给出各卷的扩散权重，<code>.bvec</code> 给出方向。三份文件必须成套。这里演示的是单壳张量拟合，切勿直接套用其他采集的梯度表。</p>
+<div class="steps"><figure class="step" data-label="主菜单"><img alt="主菜单里用到 BET brain extraction、FDT diffusion 和 FSLeyes。后两步 Eddy 和 DTIFIT 都从 FDT 进入。" height="462" src="assets/steps/fsl-menu.png" width="186"/><figcaption>主菜单里用到 BET brain extraction、FDT diffusion 和 FSLeyes。后两步 Eddy 和 DTIFIT 都从 FDT 进入。</figcaption></figure></div>
+<h2 id="prep-h2">先看第 0 卷</h2>
+<p>点 <strong>FSLeyes → File → Add from file</strong>，加载 <code>dwi_b1000.nii.gz</code>。选中该图层，用电影胶片按钮轮播，检查明显跳动、条带和整层信号缺失。再点一次停止，在右下角把 Volume 改回 0。</p>
+<div class="steps"><figure class="step" data-label="Volume 0 · b0"><img alt="看右下角 Volume。第 0 卷为本例 b0，提取脑掩膜用这一卷。" height="905" src="assets/steps/volume-b0.png" width="1060"/><figcaption>看右下角 Volume。第 0 卷为本例 b0，提取脑掩膜用这一卷。</figcaption></figure>
+<figure class="step" data-label="Volume 12 · 扩散加权"><img alt="这张是同一层的第 12 卷。不同扩散方向的亮度可以不同，注意是否有突发、成片的信号丢失。" height="905" src="assets/steps/volume-dwi.png" width="1060"/><figcaption>这张是同一层的第 12 卷。不同扩散方向的亮度可以不同，注意是否有突发、成片的信号丢失。</figcaption></figure></div>
+<h2 id="prep-h3">用 BET 生成二值掩膜</h2>
+<p>打开 <strong>BET brain extraction</strong>。本机默认 BET 模式直接选择这份 4D DWI 时会取第一卷。若版本提示不支持 4D，先用下方命令提取 <code>b0.nii.gz</code>，再选它作输入。</p>
+<pre><code class="language-bash">fslroi ../dwi_alps/dwi_b1000.nii.gz b0.nii.gz 0 1
+</code></pre>
+<ol>
+<li>将 Output image 指向当前病例的 <code>work_fsl/nodif_brain</code>。选择输入后，软件可能把输出自动放回原图目录，请手动改回。</li>
+<li>本例 Fractional intensity threshold 设为 <strong>0.25</strong>。展开 Advanced options，勾选 <strong>Output binary brain mask image</strong>，点 Go。</li>
+<li>将 <code>nodif_brain_mask.nii.gz</code> 加到第 0 卷上。图层类型选 Mask，设红色，Opacity 约 35%。滚动查看上下层，检查是否漏掉脑组织或带进大片脑外结构。</li>
+</ol>
+<div class="steps"><figure class="step" data-label="BET 填写"><img alt="图中的输出前缀是 nodif_brain。勾选二值掩膜后会额外生成带 _mask 的文件。" height="370" src="assets/steps/bet.png" width="614"/><figcaption>图中的输出前缀是 nodif_brain。勾选二值掩膜后会额外生成带 _mask 的文件。</figcaption></figure>
+<figure class="step" data-label="红色掩膜核对"><img alt="红色是掩膜保留的范围。底下仍有原始 b0，不能根据底图上还能看见颅外结构就判断掩膜失败。" height="905" src="assets/steps/bet-review.png" width="1060"/><figcaption>红色是掩膜保留的范围。底下仍有原始 b0，不能根据底图上还能看见颅外结构就判断掩膜失败。</figcaption></figure></div>
+<p><strong>用命令完成同一步</strong>　已经用 GUI 跑好就跳过。以下命令接上文单独提取的 b0。</p>
+<pre><code class="language-bash">bet b0.nii.gz nodif_brain -f 0.25 -m
+fsleyes ../dwi_alps/dwi_b1000.nii.gz nodif_brain_mask.nii.gz -ot mask -mc 1 0 0 -a 35 &amp;
+</code></pre><div class="pager"><a href="index.html"><small>上一章</small>手册概览</a><a href="fit.html"><small>下一章</small>02　Eddy 与 DTIFIT</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>

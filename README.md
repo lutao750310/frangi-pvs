@@ -1,20 +1,35 @@
-# Frangi PVS 操作手册
+# Frangi PVS 与 DTI-ALPS 实操手册
 
-用 FSL 和 FSLeyes 从 T1 与 FLAIR 影像提取血管周围间隙候选，复核位置并导出分区统计。适用于软件实操和方法演示。
+两套实操手册共用 FSL 和 FSLeyes。选择与现有影像对应的入口，页顶可以切换教程。
+
+| 影像 | 在线手册 | 练习 | 本机工具 |
+|---|---|---|---|
+| 3D T1 与 FLAIR | [Frangi PVS](https://lutao750310.github.io/frangi-pvs/) | [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [逐簇复核](https://lutao750310.github.io/frangi-pvs/panel.html) | [PVS 脚本](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip) |
+| DWI 与梯度表 | [DTI-ALPS 单掩膜](https://lutao750310.github.io/frangi-pvs/alps/) | [放置四区](https://lutao750310.github.io/frangi-pvs/alps/place.html) · [方向复核](https://lutao750310.github.io/frangi-pvs/alps/qc.html) | [ALPS 面板](https://lutao750310.github.io/frangi-pvs/alps/ALPS_SingleMask.zip) |
+
+## DTI-ALPS · 一张掩膜放置四个 ROI
+
+从[单壳 DWI 预处理](https://lutao750310.github.io/frangi-pvs/alps/prep.html)开始。已有 DTIFIT 输出时可直接[打开面板](https://lutao750310.github.io/frangi-pvs/alps/orient.html)，在普通浏览模式下依次放置左投射、左联合、右投射、右联合。画偏时可[只移动一个方块](https://lutao750310.github.io/frangi-pvs/alps/move.html#move-lab)，复核后保存一张标签图和一份 CSV。
+
+[读表练习](https://lutao750310.github.io/frangi-pvs/alps/outputs.html#read-result)提供模拟 CSV，可在浏览器本地复算八个扩散系数对应的指数。操作截图是去标识的教学示例，模拟表数值与截图独立。网站和下载包不提供原始 MRI、病例掩膜或真实结果表。
+
+## Frangi PVS · 从候选到分区统计
+
+用 FSL 和 FSLeyes 从 T1 与 FLAIR 影像提取血管周围间隙候选，复核位置并导出分区统计。
 
 **[在线阅读](https://lutao750310.github.io/frangi-pvs/)** · [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [白质复核与典型假阳性](https://lutao750310.github.io/frangi-pvs/appendix.html) · [准备输入](https://lutao750310.github.io/frangi-pvs/setup.html) · [下载脚本包](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip)
 
-## 2.2 版操作
+### 2.2 版操作
 
 同一窗口调参和逐簇复核。默认保留白质边界。复现内缩 1 mm 的旧结果时取消该选项。第 04 栏可成对保存自动与复核结果。续做从 Review.py 打开原目录，再点「继续调参并复核」。见[面板](chapters/panel.md)和[导出说明](chapters/outputs.md)。
 
-## 附录 A · 白质复核练习
+### 附录 A · 白质复核练习
 
 [打开三道读图题](https://lutao750310.github.io/frangi-pvs/appendix.html) 或[阅读章节源文](chapters/appendix.md)。重点对照 T1 和 FLAIR，辨认白质高信号边缘、腔隙误检和漏检。论文图片通过原文链接查看，需联网。附录末尾可下载空白复核疑点表，填写后只保存在本地。
 
 ## 本地阅读
 
-下载本项目并解压，双击 `docs/index.html`。打开「阈值与体积筛选」可以比较九组参数的结果，浏览器无需安装 FSL。页面内可按 Ctrl K 或 ⌘ K 搜索文件名、命令和操作步骤。
+下载本项目并解压，双击 `docs/index.html` 或 `docs/alps/index.html`。打开「阈值与体积筛选」可以比较九组参数的结果，浏览器无需安装 FSL。页面内可按 Ctrl K 或 ⌘ K 搜索文件名、命令和操作步骤。
 
 [预处理配图](https://lutao750310.github.io/frangi-pvs/segmentation.html)、[配准设置](https://lutao750310.github.io/frangi-pvs/registration.html)和[逐簇复核三视图](https://lutao750310.github.io/frangi-pvs/panel.html)可点开放大。操作截图使用去标识的教学示例，交互调参使用独立的三维合成体。网页不会接收或上传影像。教程里的 Sub01 是示例目录名。使用自己的数据时，解压 `docs/PVS_Frangi.zip`，在单独的本地工作目录运行。请勿提交受试者资料、未经脱敏的截图或病例结果目录。
 
@@ -38,7 +53,9 @@
 
 正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- experiment -->` 和 `<!-- review-sheet -->`，生成页面时会在这里插入配图、交互演示和空白记录表。
 
-截图源文件位于 `theme/steps/`。只使用逐张核对过的公开版 PNG。请先在仓库外移除身份信息、原始编号、路径和图片元数据，排查面部特征，再将审核后的文件名和 SHA-256 写入 `theme/steps/checked.sha256`。构建时按清单核对并复制。论文图使用原文链接。
+ALPS 章节在 `chapters/alps/`，配套样式与练习在 `theme/alps/` 和 `alps_public.py`，面板源码在 `software/ALPS_SingleMask/`。读表练习只使用构建时生成的虚构数据。不要以课堂版 HTML 或含病例结果的压缩包替换公开版。
+
+截图源文件位于 `theme/steps/` 和 `theme/alps/steps/`。只使用逐张核对过的公开版 PNG。请先在仓库外移除身份信息、原始编号、路径和图片元数据，排查面部特征，再将审核后的文件名和 SHA-256 写入对应文件夹的 `checked.sha256`。构建时按清单核对并复制。论文图使用原文链接。
 
 使用 Python 3.10 或以上版本，在项目根目录执行以下命令。
 

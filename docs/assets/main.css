@@ -142,3 +142,9 @@ dialog[open]{box-shadow:0 22px 70px #0e1b2f25}
 #review-trial button{border-radius:4px;color:var(--blue);background:var(--bg)}
 #review-trial output{white-space:pre-line;font-variant-numeric:tabular-nums}
 @media print{#review-trial{display:none}}
+
+.course{font-size:14px;font-weight:550;white-space:nowrap;padding:4px 8px;text-decoration:none;color:var(--blue)}
+.course:hover,.course:focus-visible{background:var(--wash);border-radius:4px}
+@media(max-width:780px){.course{font-size:12px;padding:3px 0}}
+@media(max-width:420px){.top{gap:5px}.brand{font-size:16px}.brand img{width:23px}#theme,#find,.right>a{padding:4px}}
+@media(max-width:345px){.top .brand img{display:none}.top .course{font-size:11px}}

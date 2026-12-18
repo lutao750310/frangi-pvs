@@ -103,7 +103,7 @@ qa('.steps').forEach(group=>{
  choices.forEach((labels,k)=>{
   const row=document.createElement('div')
   row.setAttribute('role','group')
-  row.setAttribute('aria-label',choices.length===1?'对照操作截图':k?'切换视图':'选择候选')
+  row.setAttribute('aria-label',choices.length===1?'对照操作截图':k?'切换视图':group.closest('#qc')?'切换示例':'选择候选')
   for(const v of labels){
    const btn=document.createElement('button')
    btn.type='button'

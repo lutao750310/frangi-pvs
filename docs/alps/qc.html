@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>四区都画好了，位置就对了吗？ · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">单掩膜实操</span><a class="course" href="../index.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_SingleMask.zip" download aria-label="下载单掩膜面板"><svg><use href="#download"/></svg><span>下载面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html" aria-current="page">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
+<main><article id="qc"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>单掩膜实操</div><h1>四区都画好了，位置就对了吗？</h1>
+<p>先点「检查输入」，逐行点「定位」。体素数对了，还要核对左右、层面和方块下方的纤维走向。</p>
+<h2 id="qc-h1">对照 Demo-A 和 Demo-B 的右投射区</h2>
+<p>先在下图找到青色方块。按「隐藏掩膜」切到底下的 V1 方向图。两例各有 9 个体素，哪一例更需要回看原图？</p>
+<div class="steps"><figure class="step" data-label="Demo-A|显示掩膜"><img alt="青色是右投射区，紫色是右联合区。" height="872" src="assets/steps/x-98.png" width="1006"/><figcaption>青色是右投射区，紫色是右联合区。</figcaption></figure>
+<figure class="step" data-label="Demo-A|隐藏掩膜"><img alt="观察原青色方块下的蓝色带。主方向仍需结合上下层判断。" height="872" src="assets/steps/a-base.png" width="1006"/><figcaption>观察原青色方块下的蓝色带。主方向仍需结合上下层判断。</figcaption></figure>
+<figure class="step" data-label="Demo-B|显示掩膜"><img alt="这例的右投射在 (107, 119, 28)。先记住青色方块的位置。" height="872" src="assets/steps/b-overlay.png" width="1006"/><figcaption>这例的右投射在 (107, 119, 28)。先记住青色方块的位置。</figcaption></figure>
+<figure class="step" data-label="Demo-B|隐藏掩膜"><img alt="回看刚才的位置。右投射区域方向较混杂，结合面板分量核实。" height="872" src="assets/steps/b-base.png" width="1006"/><figcaption>回看刚才的位置。右投射区域方向较混杂，结合面板分量核实。</figcaption></figure></div>
+<section class="practice" id="try">
+<p><strong>如果只能先回看一例，你选哪例？</strong></p>
+<div class="page-tools">
+<button aria-pressed="false" value="Demo-A">Demo-A</button>
+<button aria-pressed="false" value="Demo-B">Demo-B</button>
+</div><output aria-live="polite"></output></section>
+<h2 id="qc-h2">面板上看哪几列</h2>
+<div class="steps"><figure class="step" data-label="Demo-A 通过方向检查"><img alt="第 3 行右投射的平均绝对 Vz 约 0.792，比 Vx、Vy 大。第 4 行右联合的 Vy 最大。" height="650" src="assets/steps/a-check.png" width="512"/><figcaption>第 3 行右投射的平均绝对 Vz 约 0.792，比 Vx、Vy 大。第 4 行右联合的 Vy 最大。</figcaption></figure>
+<figure class="step" data-label="Demo-B 需要复核"><img alt="注意红字和第 3 行。右投射的平均绝对 Vy 为 0.756，Vz 只有 0.298。" height="650" src="assets/steps/b-check.png" width="512"/><figcaption>注意红字和第 3 行。右投射的平均绝对 Vy 为 0.756，Vz 只有 0.298。</figcaption></figure></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>右投射</th>
+<th style="text-align: right;">平均 FA</th>
+<th style="text-align: right;">平均绝对 Vx</th>
+<th style="text-align: right;">平均绝对 Vy</th>
+<th style="text-align: right;">平均绝对 Vz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo-A</td>
+<td style="text-align: right;">0.441</td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.525</td>
+<td style="text-align: right;"><strong>0.792</strong></td>
+</tr>
+<tr>
+<td>Demo-B</td>
+<td style="text-align: right;">0.142</td>
+<td style="text-align: right;">0.437</td>
+<td style="text-align: right;"><strong>0.756</strong></td>
+<td style="text-align: right;">0.298</td>
+</tr>
+</tbody>
+</table></div>
+<p>面板对 ROI 内每个体素的 V1 分量先取绝对值再求均值。投射区预期 Z 较大，联合区预期 Y 较大。0.792 不能读成「79.2% 的纤维属于投射束」。</p>
+<h2 id="qc-h3">收到提示后怎么办</h2>
+<ol>
+<li>点「定位」回到该区，核实 R/L 和当前层，暂时隐藏标签。把本层、上一层和下一层连起来看。</li>
+<li>若落在脑室边缘或混色带，按解剖依据重新选择中心，点该行「移至十字线」。重新看四行方向和 FA。</li>
+<li>若仍无法确认，保留原始 ROI 和记录，把该例列为待复核。Demo-B 的右投射 9 个体素中有 8 个以 Y 分量为主，适合作为方向警告练习，暂不把右侧和双侧数值作为已确认结果。</li>
+</ol>
+<p>方向提示可帮助发现疑点，不能代替人工定位。FA 也不宜用本例的一个数设成所有人的通过门槛。</p><div class="pager"><a href="move.html"><small>上一章</small>05　改错与撤销</a><a href="outputs.html"><small>下一章</small>07　保存与读表</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>
