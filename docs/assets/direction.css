@@ -48,6 +48,7 @@ body:has(.dir-screen[open]){overflow:hidden}
 }
 @media (max-width:580px){.dir-screen{padding:10px}.dir-links #print-c{margin:0}}
 @media print{
+ :root[data-mode=dark]{color-scheme:light;--bg:#fff;background:#fff}
  html.dir-print article:not(#s12),.dir-screen,.dir-live,.dir-links,.dir-web{display:none!important}
  html.dir-print #s12{break-before:auto}
  html.dir-print{scrollbar-gutter:auto}
