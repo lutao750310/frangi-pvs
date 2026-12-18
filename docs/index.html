@@ -27,7 +27,7 @@
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html" aria-current="page">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html" aria-current="page">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a><a href="direction.html">C　方向与切面</a></nav>
 <main><article id="index"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>使用指南</div><h1>用 Frangi 提取 PVS 候选</h1>
 <p>本手册用 FSL 和 FSLeyes 处理同一位受试者的三维 T1 和 FLAIR 影像。你将定位一处血管周围间隙（PVS）候选，调整筛选条件，逐簇练习保留和排除，再核对自动、复核两份结果。</p>
 <p>从原图开始，单例自动计算约需 26 分钟。先看<a href="#index-h5">各步运行时间</a>，安排课前准备。</p>
@@ -40,6 +40,7 @@
 <li><strong>还没装 FSL</strong>　可以先在浏览器中<a href="tuning.html">试调阈值与体积</a>，观察哪些管段会被保留。</li>
 <li><strong>不确定一簇该不该排除</strong>　打开<a href="appendix.html">附录 A · 白质 PVS 人工复核与典型假阳性</a>，先对照 T1 和 FLAIR 读图，再回面板记录判断。</li>
 <li><strong>明明有暗线，为什么只标出一段</strong>　进入<a href="trace.html">附录 B · 五处候选追踪</a>，先点 ③ 和 ⑤，逐层对照搜索范围与响应。</li>
+<li><strong>轴位是个点，为何换一面就成了线</strong>　打开<a href="direction.html">附录 C · 方向与切面</a>，翻层后转动圆管，比较 PVS 走行与 ALPS 的左右轴。</li>
 </ul>
 <pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh
 </code></pre>

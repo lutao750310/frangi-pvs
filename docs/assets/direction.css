@@ -1,0 +1,71 @@
+.dir-demo,.dir-screen{--dir-line:var(--rule,#cad6df);--dir-accent:var(--blue,#155e80);--dir-page:var(--bg,#fff);--dir-quiet:var(--sub,#516779);--dir-wash:var(--wash,#edf6fc)}
+.dir-demo{margin:17px 0 23px}
+.dir-live{font:15px/1.65 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--body,#1e3246);font-variant-numeric:tabular-nums;container-type:inline-size}
+.dir-tabs,.dir-tools,.dir-slider{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.dir-live button,#print-c{font:inherit;cursor:pointer;padding:5px 12px;border-radius:4px;border:1px solid var(--dir-line,#c4d0dc);background:var(--dir-page,#fff);color:inherit}
+.dir-live button:hover:not(:disabled),.dir-live button[aria-pressed=true],#print-c:hover{background:var(--dir-wash,#eef5ff);border-color:var(--dir-accent,#215fbf);color:var(--dir-accent,#215fbf)}
+.dir-live button:focus-visible,.dir-live input:focus-visible{outline:2px solid var(--dir-accent);outline-offset:2px}
+.dir-live button:disabled{opacity:.4;cursor:default}
+.dir-tabs button{flex:auto}
+.dir-meta{margin:10px 0 8px;color:var(--dir-quiet);font-size:14px}
+.dir-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#36506b;border-radius:5px;overflow:hidden}
+.dir-views figure{margin:0;padding:0;background:#102439;color:#fff;min-width:0;position:relative}
+.dir-views figcaption{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:9px 12px 0;color:inherit;margin:0;line-height:1.5;font-size:15px}
+.dir-views figcaption span{color:#abe3e3;font-size:14px}
+.dir-views canvas{display:block;width:100%;height:auto}
+.dir-ask figure:not(:first-child)>*{visibility:hidden}
+.dir-ask figure:not(:first-child)::before{position:absolute;inset:0;display:grid;place-items:center;color:#acc3db;font-size:18px;content:"冠状位 ？"}
+.dir-ask figure:last-child::before{content:"矢状位 ？"}
+.dir-slider{margin:12px 0;gap:8px}
+.dir-slider label{font-weight:600;min-width:8em}
+.dir-slider input[type=range]{flex:1;min-width:55px;width:75px;accent-color:var(--dir-accent);margin:0;height:26px}
+.dir-slider button{padding:3px 10px}
+.dir-tools{font-size:14px}
+.dir-tools button{padding:3px 10px}
+.dir-tools button:last-child{margin-left:auto}
+.dir-note{margin:13px 0 0;border-left:3px solid var(--dir-accent);padding:4px 0 4px 12px}
+.dir-screen{position:fixed;box-sizing:border-box;width:min(96vw,1350px);max-width:96vw;max-height:96dvh;overflow:auto;margin:auto;padding:18px 22px;background:var(--dir-page);border:0;border-radius:6px}
+.dir-screen::backdrop{background:#0b1728e8}
+body:has(.dir-screen[open]){overflow:hidden}
+.dir-screen .dir-live{font-size:clamp(16px,1.5vw,21px)}
+.dir-screen .dir-views figcaption,.dir-screen .dir-views figcaption span,.dir-screen .dir-tools,.dir-screen .dir-meta{font-size:inherit}
+.dir-screen .dir-views{max-width:calc((96dvh - 330px) * 4.125);margin:auto}
+.dir-paper,.dir-model-print,.dir-print-head{display:none}
+.dir-links{display:flex;gap:8px 15px;align-items:center;flex-wrap:wrap;margin:15px 0;font-size:14px}
+.dir-links #print-c{margin-left:auto}
+.dir-source{color:var(--sub,#516779);margin-top:20px;font-size:14px}
+#direction td:first-child,#s12 td:first-child{width:14%}
+#direction td,#s12 td{white-space:normal}
+@container (max-width:580px){
+ .dir-tabs{display:grid;grid-template-columns:1fr 1fr}
+ .dir-tabs button,.dir-tools button,.dir-slider button{padding:5px 8px;font-size:14px}
+ .dir-meta{font-size:13px}
+ .dir-views{grid-template-columns:1fr 1fr;max-width:none!important}
+ .dir-views figure:first-child{grid-column:span 2}
+ .dir-views figure:first-child canvas{width:65%;margin:auto}
+ .dir-views figcaption,.dir-views figcaption span{font-size:13px!important;gap:2px}
+ .dir-slider label{width:100%}
+}
+@media (max-width:580px){.dir-screen{padding:10px}.dir-links #print-c{margin:0}}
+@media print{
+ html.dir-print article:not(#s12),.dir-screen,.dir-live,.dir-links,.dir-web{display:none!important}
+ html.dir-print #s12{break-before:auto}
+ html.dir-print{scrollbar-gutter:auto}
+ #s12,#direction,#p7{color:#203246;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .dir-demo{margin:9px 0}
+ .dir-print-head{display:flex;justify-content:space-between;border-top:3px solid #196e71;padding-top:6px;color:#115d62;font-size:9pt}
+ .dir-paper,.dir-model-print{display:grid;grid-template-columns:1fr 1fr;gap:0 9px;break-inside:avoid}
+ :is(.dir-paper,.dir-model-print) .dir-views{grid-row:1;gap:1px}
+ :is(.dir-paper,.dir-model-print) figcaption{padding:4px 0 0;justify-content:center;font-size:9pt}
+ :is(.dir-paper,.dir-model-print) figcaption span{display:none}
+ :is(.dir-paper,.dir-model-print) p{font-size:9pt!important;color:#28465f;line-height:1.5;margin:5px 0}
+ #s12,#direction{font:10.5pt/1.58 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;--ink:#102d45;--blue:#175476;--rule:#d2dce3;--soft:#eef4f6;--sub:#435567}
+ :is(#s12,#direction) h1+p{display:none}
+ :is(#s12,#direction) h1{font:700 18pt/1.4 "Noto Serif CJK SC",serif;margin:8px 0}
+ :is(#s12,#direction) h2{margin:10px 0 5px 0;padding:0;border:0;color:#135c60;font-size:13pt}
+ :is(#s12,#direction) :is(p,li){margin:6px 0;font:inherit}
+ :is(#s12,#direction) :is(ul,ol,.scroll){margin:7px 0}
+ :is(#s12,#direction) :is(th,td){padding:4px 6px;font-size:9.8pt;line-height:1.48}
+ :is(#s12,#direction) :is(.dir-paper,.dir-model-print) p{margin:3px 0}
+ :is(#s12,#direction) .dir-source{font-size:9pt;margin-top:9px;border-top:1px solid #cad6df;padding-top:5px}
+}

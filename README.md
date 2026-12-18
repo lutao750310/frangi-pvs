@@ -33,6 +33,10 @@
 
 公开版只保留去标识的局部灰度图、筛选状态和五处示例的舍入响应。行、列、层号从局部图重新编号，不能用于定位原始影像。示例可离线运行，网页不读取个人病例。
 
+### 附录 C · 方向与切面
+
+[打开三切面演示](https://lutao750310.github.io/frangi-pvs/direction.html) 或[阅读章节源文](chapters/direction.md)。在基底节和两个白质例子中翻层，先只看轴位，再揭晓三切面。旋转圆管，观察左右走行和上下走行分别在哪个切面呈圆形。ALPS 使用侧脑室体部旁的局部方向假设。
+
 ## 本地阅读
 
 下载本项目并解压，双击 `docs/index.html` 或 `docs/alps/index.html`。打开「阈值与体积筛选」可以比较九组参数的结果，浏览器无需安装 FSL。页面内可按 Ctrl K 或 ⌘ K 搜索文件名、命令和操作步骤。
@@ -60,6 +64,8 @@
 正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- experiment -->` 和 `<!-- review-sheet -->`，生成页面时会在这里插入配图、交互演示和空白记录表。
 
 附录 B 使用 `theme/trace.js`、`theme/trace.css` 和审核过的局部图与筛选状态。构建时检查图片与状态文件的 SHA-256、数据字段和网格尺寸。保留章节里的 `<!-- trace-view -->`、`<!-- trace-overview -->` 和 `<!-- trace-pairs -->`，不要复制含原始数据的本地交互页。
+
+附录 C 使用 `theme/direction.js`、`theme/direction.css` 与 `theme/direction-cells.json`。三组数据只含局部相对偏移，构建时校验摘要、范围和体素数。请勿加入原始坐标、病例编号或图像。
 
 ALPS 章节在 `chapters/alps/`，配套样式与练习在 `theme/alps/` 和 `alps_public.py`，面板源码在 `software/ALPS_SingleMask/`。读表练习只使用构建时生成的虚构数据。不要以课堂版 HTML 或含病例结果的压缩包替换公开版。
 

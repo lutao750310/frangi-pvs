@@ -12,7 +12,8 @@ chapters=[
  ('segmentation','影像预处理','BET、FAST 与 FIRST'),('registration','影像预处理','FLAIR 配准'),
  ('panel','Frangi 定量','定位与逐簇复核'),('tuning','Frangi 定量','阈值与体积筛选'),
  ('script','Frangi 定量','修改脚本与复算'),('outputs','结果与排错','核对导出结果'),('faq','结果与排错','常见问题'),
- ('appendix','附录','A　白质候选复核'),('trace','附录','B　五处候选追踪')]
+ ('appendix','附录','A　白质候选复核'),('trace','附录','B　五处候选追踪'),
+ ('direction','附录','C　方向与切面')]
 def read(f):return (theme/f).read_text(encoding='utf8')
 def nav(chaps,index,local=False):
     output=prev=''
@@ -148,13 +149,29 @@ def trace_cells():
         raise ValueError('Invalid trace data')
     return json.dumps(data,separators=(',',':'))
 
+def direction_cells():
+    """Allow only reviewed shape offsets relative to the centre of each example."""
+    path=theme/'direction-cells.json'
+    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest()!='ca2cae5656f7cb7c4ca80ad420f103e79a53639a95b28ac7ab41c3a1d6045510':
+        raise ValueError('Unreviewed direction examples')
+    cells=json.loads(path.read_text())
+    if (len(cells)!=3 or [len(row) for row in cells]!=[12,17,44] or
+        any(len(p)!=3 or any(type(n)!=int or abs(n)>7 for n in p) for row in cells for p in row) or
+        any([0,0,0] not in row or len(set(map(tuple,row)))!=len(row) for row in cells)):
+        raise ValueError('Invalid relative coordinates')
+    return json.dumps(cells,separators=(',',':'))
+
+def direction_demo():
+    return ('<div class="dir-demo"><noscript>启用 JavaScript 后可翻层和旋转圆管。下方表格可直接查阅。</noscript></div>'
+            '<script id="dir-cells" type="application/json">'+direction_cells()+'</script>')
+
 def build():
     assets=out/'assets'
     assets.mkdir(parents=True,exist_ok=True)
     (out/'.nojekyll').touch()
     screens=install_screens(assets/'steps')
     if screens['trace-tiles.png']!=(336,156):raise ValueError('Invalid trace image')
-    for f in ['main.js','main.css','brand.svg','trace.js','trace.css']:shutil.copyfile(theme/f,assets/f)
+    for f in ['main.js','main.css','brand.svg','trace.js','trace.css','direction.js','direction.css']:shutil.copyfile(theme/f,assets/f)
     (assets/'phantom').mkdir(exist_ok=True)
     for f in ['response','signal']+[f'{a}-{b}' for a in (40,60,80) for b in (1,2,5)]:
         shutil.copyfile(theme/'phantom'/(f+'.png'),assets/'phantom'/(f+'.png'))
@@ -205,13 +222,20 @@ def build_pages(book, directory, screens, alps=False):
         if alps:extensions.append('attr_list')
         h=markdown(md,extensions=extensions)
         page_css,page_js,page_options=css,js,options.copy()
+        if not alps and slug=='direction':
+            if h.count('<!-- direction-view -->')!=1:raise ValueError('Missing direction exercise')
+            h=h.replace('<!-- direction-view -->',direction_demo())
+            page_css+='<link rel="stylesheet" href="assets/direction.css">'
+            page_js+='<script src="assets/direction.js"></script>'
+            page_options['description']='翻层观察同一处候选的轴位、冠状位和矢状位，转动圆管，理解 ALPS 的左右轴。'
+        if not alps and slug in ('direction','trace'):
+            page_options['privacy']="""<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">"""
         if not alps and slug=='trace':
             h=h.replace('<!-- trace-view -->','<div class="tr-host" id="trace-start"><noscript>启用 JavaScript 后可操作九层图像，或直接阅读下方对照表。</noscript></div>')
             for view in ('overview','pairs'):
                 h=h.replace(f'<!-- trace-{view} -->', f'<div class="tr-strip" data-strip="{view}"></div>')
             page_css+='<link rel="stylesheet" href="assets/trace.css">'
             page_js+=f'<script type="application/json" id="trace-cells">{trace_cells()}</script><script src="assets/trace.js"></script>'
-            page_options['privacy']="""<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">"""
             page_options['description']='五处候选逐层追踪。对照局部 T1、FLAIR 和搜索范围，辨别相邻层断色的原因。'
         if alps:
             h=alps_public.insert_exercises(h)
