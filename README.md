@@ -2,7 +2,15 @@
 
 用 FSL 和 FSLeyes 从 T1 与 FLAIR 影像提取血管周围间隙候选，复核位置并导出分区统计。适用于软件实操和方法演示。
 
-**[在线阅读](https://lutao750310.github.io/frangi-pvs/)** · [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [准备输入](https://lutao750310.github.io/frangi-pvs/setup.html) · [下载脚本包](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip)
+**[在线阅读](https://lutao750310.github.io/frangi-pvs/)** · [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [白质复核与典型假阳性](https://lutao750310.github.io/frangi-pvs/appendix.html) · [准备输入](https://lutao750310.github.io/frangi-pvs/setup.html) · [下载脚本包](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip)
+
+## 2.2 版操作
+
+同一窗口调参和逐簇复核。默认保留白质边界。复现内缩 1 mm 的旧结果时取消该选项。第 04 栏可成对保存自动与复核结果。续做从 Review.py 打开原目录，再点「继续调参并复核」。见[面板](chapters/panel.md)和[导出说明](chapters/outputs.md)。
+
+## 附录 A · 白质复核练习
+
+[打开三道读图题](https://lutao750310.github.io/frangi-pvs/appendix.html) 或[阅读章节源文](chapters/appendix.md)。重点对照 T1 和 FLAIR，辨认白质高信号边缘、腔隙误检和漏检。论文图片通过原文链接查看，需联网。附录末尾可下载空白复核疑点表，填写后只保存在本地。
 
 ## 本地阅读
 
@@ -28,7 +36,7 @@
 
 ## 修改文档
 
-正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- strip -->` 和 `<!-- experiment -->`，生成页面时会在这里插入配图和交互演示。
+正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- strip -->`、`<!-- experiment -->` 和 `<!-- review-sheet -->`，生成页面时会在这里插入配图、交互演示和空白记录表。
 
 使用 Python 3.10 或以上版本，在项目根目录执行以下命令。
 

@@ -100,3 +100,14 @@ if(lab){
  qa('button',lab).forEach(b=>b.onclick=()=>{state[b.dataset.set]=b.value;change()})
  change()
 }
+
+// Printed exercises include the discussion even if the reader has not opened it.
+const answers=qa('#appendix details')
+if(answers.length){
+ let closed=[]
+ window.addEventListener('beforeprint',()=>{
+  closed=answers.filter(item=>!item.open)
+  closed.forEach(item=>item.open=true)
+ })
+ window.addEventListener('afterprint',()=>closed.forEach(item=>item.open=false))
+}

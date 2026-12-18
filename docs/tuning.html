@@ -21,13 +21,13 @@
 <header class="mast"><div class="wrap top">
 <button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
 <a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
-<span class="version">v2.0</span>
+<span class="version">v2.2</span>
 <button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
 <div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">打开面板与定位</a><a href="tuning.html" aria-current="page">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html" aria-current="page">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a></nav>
 <main><article id="tuning"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>Frangi 定量</div><h1>阈值和体积分别筛掉了什么</h1>
 <p>调整响应阈值时，参与连通的体素会变。只提高最小体积时，已经连成的簇保持原来的形状，过小的整簇被移除。</p>
 <h2 id="tuning-h1">试调两个参数</h2>
@@ -93,8 +93,14 @@
 <p>在自己的影像上，可以从面板中找一簇体积在 2 到 5 mm³ 之间的候选。先记住坐标，再提高下限。切到「体积筛选前」确认这一处仍有响应。</p>
 <h2 id="tuning-h3">再只改响应阈值</h2>
 <p>先把最小体积恢复为 1 mm³，比较 0.040、0.060 和 0.080。升高阈值可能使一段响应断开。体素数减少时，连通簇数仍可能增加。</p>
-<h2 id="tuning-h4">示例的计算条件</h2>
-<p>合成体使用 0.25 mm 各向同性网格和固定随机种子。脚本按 0.6、1.0、1.4 mm 三个尺度计算响应，取最大值，按 18 邻域连通，上限固定为 50 mm³。示例只演示单一区域，未模拟解剖分割或 FLAIR 排除。网页切换的是预先计算的结果。</p><div class="pager"><a href="panel.html"><small>上一章</small>打开面板与定位</a><a href="script.html"><small>下一章</small>修改脚本与复算</a></div></article></main>
+<h2 id="tuning-h4">第三次只试 FLAIR 排除</h2>
+<p>在软件中把响应改回 0.060、体积下限改回 1 mm³。第 02 栏切换 FLAIR 底图，计数应保持不变。第 01 栏展开高级设置，比较「达标体素」与「FLAIR 后体素」。只取消第一栏的排除选项，再打开。读取 BG 和 WM 各自两列的变化。</p>
+<p>两区使用白质参考区的同一上限。BG 可能恰好全部通过。检查配准，隐藏叠图，再沿相邻层、另一切面看位置与连续性。通过 FLAIR 筛选不能确认 PVS。</p>
+<h2 id="tuning-h5">什么时候停下来</h2>
+<p>1 mm³ 便于演示小簇，5 mm³ 适合短时练习，但更小的候选会被忽略。换算每簇至少几个体素时，用体积下限除以单体素体积并向上取整。相同下限在不同分辨率下含义不同。</p>
+<p>研究中用代表性病例和人工参考分区比较查准率、召回率及体素重叠，另留独立病例验证。比较前固定搜索范围、参数、影像规格和复核规则。避免按想要的数量逐例设置。</p>
+<h2 id="tuning-h6">示例的计算条件</h2>
+<p>合成体使用 0.25 mm 各向同性网格和固定随机种子。脚本按 0.6、1.0、1.4 mm 三个尺度计算响应，取最大值，按 18 邻域连通，上限固定为 50 mm³。示例只演示单一区域，未模拟解剖分割或 FLAIR 排除。网页切换的是预先计算的结果。</p><div class="pager"><a href="panel.html"><small>上一章</small>定位与逐簇复核</a><a href="script.html"><small>下一章</small>修改脚本与复算</a></div></article></main>
 <aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
 </div>
 <dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>

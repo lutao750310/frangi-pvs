@@ -102,3 +102,12 @@ dialog[open]{box-shadow:0 22px 70px #0e1b2f25}
 @media(max-width:1130px){.layout{grid-template-columns:191px minmax(0,1fr);column-gap:32px}.toc{display:none}.wrap{width:calc(100% - 56px)}}
 @media(max-width:780px){:root{--top:56px}.brand{font-size:18px;gap:5px}.brand img{width:26px}.version,#find span,kbd,.right>a span{display:none}#find{padding:6px;width:auto;background:none;border:0}.wrap{width:calc(100% - 36px)}.right,.top{gap:8px}.right{margin-left:0}.right>a{padding:5px}#drawer{display:flex;padding:5px 4px 5px 0}.layout{display:block}nav{display:none;position:fixed;background:var(--bg);width:min(310px,82vw);left:0;bottom:0;z-index:15;padding:20px 26px}body.open nav{display:block}body.open .shade{position:fixed;inset:0;background:#111b2866;z-index:14}main{padding-top:24px}body{font-size:15px}h1+p{font-size:16px}h2{font-size:21px;margin-top:26px}h1{font-size:27px}.plate span{font-size:12px;gap:4px}.plate em{display:none}pre,code{font-size:13px}table{font-size:13px}td,th{padding:7px}td:first-child{min-width:95px}figure{margin:17px 0}}
 @media print{header.mast,.toc,nav,.pager,.copy,.crumb,dialog,.lab button{display:none!important}article[hidden]{display:block!important}article+article{break-before:page}.layout,.wrap{width:100%;display:block}main{padding:0}body{font-size:10pt;line-height:1.6}body,html{--bg:white;--ink:black;--body:black;--sub:#444;--soft:#eee;--code:#222}pre,figure,table,.lab{break-inside:avoid}h1,h2,h3{break-after:avoid}figure img{max-height:295px}h2{margin:18px 0 10px;padding:6px 0}h2 a,h3 a{display:none}}
+
+#appendix h1,#appendix h2{text-wrap:balance}
+#appendix details{margin:12px 0 18px;padding:0 16px;border-left:3px solid var(--blue);background:var(--soft);display:flow-root}
+#appendix summary{cursor:pointer;color:var(--blue);font-weight:600;padding:9px 0}
+#appendix details p:first-of-type{margin-top:0}
+#appendix td:first-child{font-weight:600;width:18%}
+#appendix td,#appendix th{white-space:normal}
+@media(max-width:540px){#appendix td:first-child{min-width:58px}#appendix td,#appendix th{padding:7px 5px;overflow-wrap:anywhere}}
+@media print{#appendix details{break-inside:avoid}#appendix summary,#appendix a[download]{display:none}}

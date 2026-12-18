@@ -21,13 +21,13 @@
 <header class="mast"><div class="wrap top">
 <button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
 <a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
-<span class="version">v2.0</span>
+<span class="version">v2.2</span>
 <button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
 <div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">打开面板与定位</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html" aria-current="page">常见问题</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html" aria-current="page">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a></nav>
 <main><article id="faq"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>结果与排错</div><h1>常见问题</h1>
 <h2 id="faq-h1">找不到文件</h2>
 <p>先运行 <code>ls PVS_Frangi/launch.sh</code>。若文件不存在，检查终端是否在项目根目录，以及解压是否多了一层文件夹。再运行输入检查。</p>
@@ -45,7 +45,11 @@
 <pre><code class="language-bash">bash PVS_Frangi/launch.sh --run
 </code></pre>
 <h2 id="faq-h6">换病例后数值差很多</h2>
-<p>先核查体素大小、脑掩膜、配准与搜索范围，再对照 parameters.json 确认设置一致。正式分析应固定事先确定的参数，避免按每个病例的结果选阈值。</p><div class="pager"><a href="outputs.html"><small>上一章</small>核对导出结果</a><span></span></div></article></main>
+<p>先核查体素大小、脑掩膜、配准与搜索范围，再对照 parameters.json 确认设置一致。正式分析应固定事先确定的参数，避免按每个病例的结果选阈值。</p>
+<h2 id="faq-h7">旧表的白质占比为什么更高</h2>
+<p>先比较 <code>parameters.json</code> 的 keep_wm_boundary 和 <code>summary.csv</code> 的 search_voxels。保留边界后搜索体积增大。即使候选体积增加，占比也可能下降。复现旧表请取消「保留白质边界」，不要在同一分析混用两种范围。</p>
+<h2 id="faq-h8">排除了还看得到颜色</h2>
+<p>先切回「最终候选」，检查第 04 栏是否已经扣掉一簇。「响应达标」和「体积筛选前」保留计算过程。只想回到刚才的位置时，点「全脑复位 → 回到候选」，再用「看周围」或「看细节」。</p><div class="pager"><a href="outputs.html"><small>上一章</small>核对导出结果</a><a href="appendix.html"><small>下一章</small>A　白质候选复核</a></div></article></main>
 <aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
 </div>
 <dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>

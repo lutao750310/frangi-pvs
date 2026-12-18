@@ -31,7 +31,15 @@ project/
 mkdir -p subjects/Sub01/work_pvs
 ```
 
-只有两张原图时先做[脑组织分割](segmentation.md)和[配准](registration.md)。需要三维结构像，空间单位为 mm，T1 网格无剪切，各方向体素边长约 0.25–1 mm。
+## 预检原始 T1 网格
+
+在 FSLeyes 选 **File → Run script**，打开 `PVS_Frangi/T1_grid_check.py`，再选择原始 T1 文件。也可以从项目根目录用命令预检。两种方法都只读取文件头。
+
+```bash
+"$FSLDIR/bin/python" PVS_Frangi/T1_grid_check.py subjects/Sub01/anat/T1w.nii.gz
+```
+
+通过后再做[脑组织分割](segmentation.md)和[配准](registration.md)。需要三维结构像，空间单位为 mm，T1 网格无剪切，各方向体素边长均须 ≥ 0.24 且 < 1.001 mm。按 FAST 校正后 T1 的仿射矩阵核对，任一方向 1.002、1.1 或 1.2 mm 都会被拒绝。不要修改影像头或用简单插值绕过限制。
 
 ## 核对六个文件
 
@@ -50,7 +58,7 @@ mkdir -p subjects/Sub01/work_pvs
 bash PVS_Frangi/check_inputs.sh
 ```
 
-检查通过后仍要在 FSLeyes 查看实际对齐情况。文件头一致只能说明可以在同一网格叠放。
+核对脚本显示的版本、白质范围和三轴边长。检查通过后仍要在 FSLeyes 查看实际对齐情况。文件头一致只能说明可以在同一网格叠放。
 
 ## 换另一位受试者
 

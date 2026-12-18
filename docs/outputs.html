@@ -21,15 +21,16 @@
 <header class="mast"><div class="wrap top">
 <button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
 <a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
-<span class="version">v2.0</span>
+<span class="version">v2.2</span>
 <button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
 <div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">打开面板与定位</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html" aria-current="page">核对导出结果</a><a href="faq.html">常见问题</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html" aria-current="page">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a></nav>
 <main><article id="outputs"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>结果与排错</div><h1>查看和核对导出结果</h1>
-<p>点击「导出 NIfTI、CSV 和参数」，或使用脚本的 --run 选项。每次运行写入各自的 <code>work_pvs/frangi_results/时间戳/</code> 目录。</p>
+<p><strong>只要自动结果</strong>　点「仅导出自动候选」，或用脚本 <code>--run</code>。每次分别写入 <code>work_pvs/frangi_results/自动时间戳/</code>。</p>
+<p><strong>要保存人工决定</strong>　点「保存自动候选和复核结果」，同时得到上述自动目录和 <code>work_pvs/frangi_review/自动时间戳/review_复核时间戳/</code>。用同一个自动时间戳配对。每次切换参数前先保存要保留的一对结果。</p>
 <h2 id="outputs-h1">核对文件</h2>
 <div class="scroll"><table>
 <thead>
@@ -41,7 +42,7 @@
 <tbody>
 <tr>
 <td><code>parameters.json</code></td>
-<td>threshold、min_mm3、max_mm3、flair_gate 和 scale_mm</td>
+<td>version、threshold、min_mm3、max_mm3、flair_gate、keep_wm_boundary 和 scale_mm</td>
 </tr>
 <tr>
 <td><code>summary.csv</code></td>
@@ -52,7 +53,7 @@
 <td>以峰值 x、y、z 定位，查看 voxels 和 z_min、z_max</td>
 </tr>
 <tr>
-<td><code>steps.csv</code></td>
+<td><code>steps.csv</code>（自动目录）</td>
 <td>阈值和 FLAIR 筛选后的体素数、成簇数量、因过小或过大被移除的簇数</td>
 </tr>
 <tr>
@@ -65,12 +66,46 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="outputs-h2">核算体积和占比</h2>
+<h2 id="outputs-h2">请先查复核进度</h2>
+<p>复核目录的 <code>summary.csv</code> 统计当前计入的簇。<code>clusters.csv</code> 只列计入行。查看 <code>review.csv</code> 的 <code>source_id</code>、峰值坐标和 <code>review_status</code>，可以找回排除记录。保留同批自动结果和原图，便于追查。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>review_status</th>
+<th>当前是否计入</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>auto</td>
+<td>是</td>
+<td>尚无明确决定</td>
+</tr>
+<tr>
+<td>kept</td>
+<td>是</td>
+<td>已确认保留</td>
+</tr>
+<tr>
+<td>excluded</td>
+<td>否</td>
+<td>已排除整簇</td>
+</tr>
+<tr>
+<td>recheck</td>
+<td>是</td>
+<td>参数变化后需要再看</td>
+</tr>
+</tbody>
+</table></div>
+<p>只要还有 auto 或 recheck，就按部分复核记录。拿不准的候选可记在<a href="appendix.html">附录 A 的空白疑点表</a>，保留原编号和两次导出时间戳。汇总时每位受试者、每访视、每套参数、每个版本、每区各一行。分开报告自动与复核结果。</p>
+<h2 id="outputs-h3">核算体积和占比</h2>
 <p>一个体素的体积等于三个方向的体素边长相乘。举例说，若边长为 1 × 0.5 × 0.5 mm，一个体素占 0.25 mm³，12 个体素合计 3 mm³。</p>
 <p>候选体积分数等于候选体素数除以本区搜索体素数。pct 已经乘以 100，电子表格中请保持普通数值格式。BG 和 WM 的分母不同，百分比不能相加。</p>
-<h2 id="outputs-h3">回看影像</h2>
+<h2 id="outputs-h4">回看影像</h2>
 <p>在 FSLeyes 先加载 T1w_brain_restore，再加载两区候选掩膜。将 WM 设为黄色、BG 设为红色，按 clusters.csv 的峰值坐标定位并查看相邻层。</p>
-<p>手工修改显示图层不会更新脚本导出的表格。需要人工修订时，另存掩膜并记录对应的原始结果目录。</p><div class="pager"><a href="script.html"><small>上一章</small>修改脚本与复算</a><a href="faq.html"><small>下一章</small>常见问题</a></div></article></main>
+<p>在空白 FSLeyes 选择 File → Run script，运行 <code>PVS_Frangi/Review.py</code>，打开含 review.csv 的复核目录或原自动目录，点「继续调参并复核」。保持原图、自动结果和目录结构完整。隐藏图层不改变统计。</p><div class="pager"><a href="script.html"><small>上一章</small>修改脚本与复算</a><a href="faq.html"><small>下一章</small>常见问题</a></div></article></main>
 <aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
 </div>
 <dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>

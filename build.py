@@ -1,6 +1,6 @@
 """Build a portable static website from a fixed list of Markdown documents."""
 from pathlib import Path
-import io,html,re,json,zipfile,shutil
+import base64,html,re,json,zipfile,shutil
 from bs4 import BeautifulSoup as Soup
 from markdown import markdown
 base=Path(__file__).resolve().parent
@@ -9,8 +9,9 @@ out=base/'docs'
 chapters=[
  ('index','使用指南','手册概览'),('setup','使用指南','安装与文件准备'),
  ('segmentation','影像预处理','BET、FAST 与 FIRST'),('registration','影像预处理','FLAIR 配准'),
- ('panel','Frangi 定量','打开面板与定位'),('tuning','Frangi 定量','阈值与体积筛选'),
- ('script','Frangi 定量','修改脚本与复算'),('outputs','结果与排错','核对导出结果'),('faq','结果与排错','常见问题')]
+ ('panel','Frangi 定量','定位与逐簇复核'),('tuning','Frangi 定量','阈值与体积筛选'),
+ ('script','Frangi 定量','修改脚本与复算'),('outputs','结果与排错','核对导出结果'),('faq','结果与排错','常见问题'),
+ ('appendix','附录','A　白质候选复核')]
 def read(f):return (theme/f).read_text(encoding='utf8')
 def nav(chaps,index,local=False):
     output=prev=''
@@ -44,6 +45,12 @@ def experiment():
             a+=f'<button data-set="{k}" value="{v}">{label}</button>'
         a+='</div>'
     return a+'</div>'+strip()+'<div aria-live="polite" data-readout></div></div>'
+def review_sheet():
+    # Publish a blank form only. The build never reads case files or filled CSVs.
+    header='病例,访视,自动时间戳,复核时间戳,区域,source_id,峰值x,峰值y,峰值z,层面与走向,FLAIR表现,疑点或排除理由,最终决定,复核人,日期\r\n'
+    url=base64.b64encode(header.encode('utf-8-sig')).decode('ascii')
+    return f'<p><a download="复核疑点记录.csv" href="data:text/csv;charset=utf-8;base64,{url}">下载空白复核疑点记录表（CSV）</a></p>'
+
 def enrich(s,slug):
     for tab in s.select('table'):tab.wrap(s.new_tag('div',attrs={'class':'scroll'}))
     for i,hh in enumerate(s.select('h2,h3')): hh['id']=slug+'-h'+str(i+1)
@@ -65,12 +72,13 @@ def build():
     for f in ['response','signal']+[f'{a}-{b}' for a in (40,60,80) for b in (1,2,5)]:
         shutil.copyfile(theme/'phantom'/(f+'.png'),assets/'phantom'/(f+'.png'))
     with zipfile.ZipFile(out/'PVS_Frangi.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
-        for name in 'Frangi.py batch.py check.py check_inputs.sh controls.py domains.sh engine.py launch.sh layers.py run_frangi.py'.split():
+        for name in 'Frangi.py Review.py T1_grid_check.py review_export.py panel_text.py batch.py check.py check_inputs.sh controls.py domains.sh engine.py launch.sh layers.py run_frangi.py'.split():
             z.write(base/'software/PVS_Frangi'/name,'PVS_Frangi/'+name)
     search=[]
     for i,(slug,group,title) in enumerate(chapters):
         md=(base/'chapters'/(slug+'.md')).read_text(encoding='utf8')
         h=markdown(md,extensions=['tables','fenced_code','sane_lists'])
+        h=h.replace('<!-- review-sheet -->',review_sheet())
         s=enrich(Soup(h.replace('<!-- strip -->',strip()).replace('<!-- experiment -->',experiment()),'html.parser'),slug)
         for head in s.select('h1,h2,h3'):
             txt=[]
