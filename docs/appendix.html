@@ -20,15 +20,15 @@
 </svg>
 <header class="mast"><div class="wrap top">
 <button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
-<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
+<a class="brand" href="pvs.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
 <span class="version">v2.2</span><a class="course" href="alps/index.html">DTI-ALPS</a>
 <button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
 <div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html" aria-current="page">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a><a href="direction.html">C　方向与切面</a></nav>
-<main><article id="appendix"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>附录</div><h1>白质 PVS 人工复核与典型假阳性</h1>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="pvs.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html" aria-current="page">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a><a href="direction.html">C　方向与切面</a></nav>
+<main><article id="appendix"><div class="crumb"><a href="index.html">实操首页</a><i>/</i><a href="pvs.html">操作手册</a><i>/</i>附录</div><h1>白质 PVS 人工复核与典型假阳性</h1>
 <p>只有 T1 和 FLAIR 时，怎样判断一条暗影值得保留，还是可能混入了病灶边缘？先看原图，再看分割。下面三道读图题取自第 13 篇，最后回到 FSLeyes 复核一簇。</p>
 <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6819269/" rel="noopener" target="_blank">打开第 13 篇全文（PMC）</a>　·　<a href="https://doi.org/10.1016/j.neuroimage.2019.116126" rel="noopener" target="_blank">期刊原文（DOI）</a></p>
 <p>图号链接会在新标签页打开论文。若页面停在文章开头，在原文中搜索 <strong>Figure 1</strong>、<strong>Figure 4</strong> 或 <strong>Figure 3</strong>。文献中的 ePVS 指扩大的血管周围间隙。下列例图和判读经验限于白质，不能直接推到基底节。</p>

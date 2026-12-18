@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 Frangi 提取 PVS 候选 · Frangi PVS</title>
+<meta name="description" content="Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="assets/main.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="pvs.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
+<span class="version">v2.2</span><a class="course" href="alps/index.html">DTI-ALPS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="pvs.html" aria-current="page">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a><a href="direction.html">C　方向与切面</a></nav>
+<main><article id="index"><div class="crumb"><a href="index.html">实操首页</a><i>/</i><a href="pvs.html">操作手册</a><i>/</i>使用指南</div><h1>用 Frangi 提取 PVS 候选</h1>
+<p>本手册用 FSL 和 FSLeyes 处理同一位受试者的三维 T1 和 FLAIR 影像。你将定位一处血管周围间隙（PVS）候选，调整筛选条件，逐簇练习保留和排除，再核对自动、复核两份结果。</p>
+<p>从原图开始，单例自动计算约需 26 分钟。先看<a href="#index-h5">各步运行时间</a>，安排课前准备。</p>
+<div class="steps"><figure class="step" data-label=""><img alt="示例一 · 先找 A 和 B。把最小体积从 1 提到 5 mm³，B 的黄色标记消失，原始 T1 仍能看到这处暗影。" height="661" src="assets/steps/volume.png" width="1741"/><figcaption>示例一 · 先找 A 和 B。把最小体积从 1 提到 5 mm³，B 的黄色标记消失，原始 T1 仍能看到这处暗影。</figcaption></figure></div>
+<p><strong>跟图做一次。</strong> 在<a href="tuning.html">调参页</a>看 B 为什么消失，再回到 1 mm³，在<a href="panel.html">逐簇复核页</a>的「模拟复核」里排除 B。两次黄标都消失了，计入的白质簇数会相同吗？</p>
+<h2 id="index-h1">从哪里开始</h2>
+<ul>
+<li><strong>有 T1 和 FLAIR 原图</strong>　先<a href="setup.html">准备工作目录</a>，再用 BET、FAST、FIRST 和 FLIRT 生成六个输入文件。</li>
+<li><strong>已经完成预处理</strong>　运行下方检查命令。通过后直接<a href="panel.html">打开 Frangi 面板</a>。</li>
+<li><strong>还没装 FSL</strong>　可以先在浏览器中<a href="tuning.html">试调阈值与体积</a>，观察哪些管段会被保留。</li>
+<li><strong>不确定一簇该不该排除</strong>　打开<a href="appendix.html">附录 A · 白质 PVS 人工复核与典型假阳性</a>，先对照 T1 和 FLAIR 读图，再回面板记录判断。</li>
+<li><strong>明明有暗线，为什么只标出一段</strong>　进入<a href="trace.html">附录 B · 五处候选追踪</a>，先点 ③ 和 ⑤，逐层对照搜索范围与响应。</li>
+<li><strong>轴位是个点，为何换一面就成了线</strong>　打开<a href="direction.html">附录 C · 方向与切面</a>，翻层后转动圆管，比较 PVS 走行与 ALPS 的左右轴。</li>
+</ul>
+<pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh
+</code></pre>
+<h2 id="index-h2">已有旧版结果</h2>
+<p>2.2 的第 03 栏可直接复核，第 04 栏同步统计。默认保留白质边界。复现旧范围时取消「保留白质边界」，核对搜索体素数和参数。已完成复核的病例可从 <a href="outputs.html">Review.py 续做</a>。</p>
+<h2 id="index-h3">这套工具做了什么</h2>
+<p>程序在偏置场校正后的 T1 上增强暗管状结构，结合已配准的 FLAIR 做筛选，再分别统计基底节核团（BG）和幕上白质（WM）内的候选簇数、体积和占比。导出的掩膜可以在 FSLeyes 里重新打开，按每簇的峰值坐标回看原图。</p>
+<p>所有计算都在本机完成。网页不接收影像，也不需要上传病例。软件截图和局部切片来自去标识的教学示例。调参页使用独立的三维合成体，数值与截图分开看。附录 B 使用示例一的局部预计算结果，可点击图像换点。</p>
+<h2 id="index-h4">使用范围</h2>
+<p>适用于影像处理实操和方法探索。一个连通簇不一定对应一条真实的血管周围间隙。请结合相邻层和其他可用序列复核，勿将自动计数用作临床分级。</p>
+<p>有关三维 Frangi 用于 PVS 提取的研究，见 <a href="https://www.nature.com/articles/s41598-018-19781-5" rel="noopener" target="_blank">Ballerini 等，Scientific Reports，2018</a>。本工具的 T1 暗管、FLAIR 筛选和参数预设属于教学实现。</p>
+<h2 id="index-h5">各步运行时间</h2>
+<p><strong>从原图到自动导出，按顺序做约 26 分钟。</strong> 其中 FAST 和 FLIRT 合计约 20 分钟。六项预处理结果都已检查通过，就从 Frangi 开始。图形界面操作、目视质控和逐簇复核另计。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>参考用时</th>
+<th>什么时候可以继续</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="setup.html#setup-h3">T1 网格预检</a></td>
+<td>＜1 秒</td>
+<td>提示网格通过</td>
+</tr>
+<tr>
+<td><a href="segmentation.html#segmentation-h1">BET 去颅骨</a></td>
+<td>22 秒</td>
+<td>脑图和掩膜都已生成</td>
+</tr>
+<tr>
+<td><a href="segmentation.html#segmentation-h2">FAST 分割</a></td>
+<td>12 分钟</td>
+<td>已生成校正 T1 和组织成分图</td>
+</tr>
+<tr>
+<td><a href="segmentation.html#segmentation-h3">FIRST 分割</a></td>
+<td>5 分钟</td>
+<td>已生成核团标签和配准矩阵</td>
+</tr>
+<tr>
+<td><a href="registration.html#registration-h1">FLIRT 配准</a></td>
+<td>8 分钟</td>
+<td>打开配准后的 FLAIR，叠加 T1 核对位置</td>
+</tr>
+<tr>
+<td><a href="setup.html#setup-h4">检查六项输入</a></td>
+<td>＜1 秒</td>
+<td>提示「输入检查通过」</td>
+</tr>
+<tr>
+<td><a href="panel.html">Frangi 计算</a></td>
+<td>1 分钟</td>
+<td>面板显示分区结果，或脚本提示「本次输出」</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>调参还要等多久？</strong> 面板打开后，只改响应阈值或体积下限，就能复用三种尺度的响应图。本例重新筛选不到 1 秒，图层刷新另计。同一输入再次用 <code>--run</code> 复算，读取缓存并导出约需 4 秒。这两项不计入首次用时。</p>
+<p><strong>换电脑怎么估时？</strong> 课前在授课电脑上用同一例试跑，记下 FAST 和 FLIRT 从点击 Go 到输出写完的时间。假设这两步耗时都翻倍，其他步骤用时不变，总计约 46 分钟。CPU 性能、内存是否够用、磁盘读写和同时运行的任务都会影响速度。换影像后，体素总数也会影响耗时。</p>
+<blockquote>
+<p><strong>45 分钟实操课</strong>　提前完成预处理并验证一次面板。等待时先查任务状态和输出文件，不要重复点 Go。FIRST 在部分环境会后台运行，终端返回后仍要确认两个输出都已写完。</p>
+</blockquote>
+<p>本表使用一例教学数据，T1 约 1 × 0.5 × 0.5 mm。测试环境为 Linux 台式机（Core i9、本地固态硬盘）和 FSL 6.0.7.19。预处理取各步成功运行的日志，Frangi 2.2 用 <code>--run</code> 实测，含自动导出。总时长按各步用时相加估算。</p><div class="pager"><span></span><a href="setup.html"><small>下一章</small>安装与文件准备</a></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="assets/main.js"></script>
+</body></html>

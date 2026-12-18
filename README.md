@@ -1,10 +1,12 @@
 # Frangi PVS 与 DTI-ALPS 实操手册
 
-两套实操手册共用 FSL 和 FSLeyes。选择与现有影像对应的入口，页顶可以切换教程。
+**[打开类淋巴系统影像实操首页](https://lutao750310.github.io/frangi-pvs/)**
+
+两套手册共用 FSL 和 FSLeyes。首页可跳转到具体章节、在线练习和工具下载。程序包不含病例影像。
 
 | 影像 | 在线手册 | 练习 | 本机工具 |
 |---|---|---|---|
-| 3D T1 与 FLAIR | [Frangi PVS](https://lutao750310.github.io/frangi-pvs/) | [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [逐簇复核](https://lutao750310.github.io/frangi-pvs/panel.html) | [PVS 脚本](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip) |
+| 3D T1 与 FLAIR | [Frangi PVS](https://lutao750310.github.io/frangi-pvs/pvs.html) | [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [逐簇复核](https://lutao750310.github.io/frangi-pvs/panel.html) | [PVS 脚本](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip) |
 | DWI 与梯度表 | [DTI-ALPS 单掩膜](https://lutao750310.github.io/frangi-pvs/alps/) | [放置四区](https://lutao750310.github.io/frangi-pvs/alps/place.html) · [方向复核](https://lutao750310.github.io/frangi-pvs/alps/qc.html) | [ALPS 面板](https://lutao750310.github.io/frangi-pvs/alps/ALPS_SingleMask.zip) |
 
 ## DTI-ALPS · 一张掩膜放置四个 ROI
@@ -17,7 +19,7 @@
 
 用 FSL 和 FSLeyes 从 T1 与 FLAIR 影像提取血管周围间隙候选，复核位置并导出分区统计。
 
-**[在线阅读](https://lutao750310.github.io/frangi-pvs/)** · [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [白质复核与典型假阳性](https://lutao750310.github.io/frangi-pvs/appendix.html) · [准备输入](https://lutao750310.github.io/frangi-pvs/setup.html) · [下载脚本包](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip)
+**[在线阅读](https://lutao750310.github.io/frangi-pvs/pvs.html)** · [交互调参](https://lutao750310.github.io/frangi-pvs/tuning.html) · [白质复核与典型假阳性](https://lutao750310.github.io/frangi-pvs/appendix.html) · [准备输入](https://lutao750310.github.io/frangi-pvs/setup.html) · [下载脚本包](https://lutao750310.github.io/frangi-pvs/PVS_Frangi.zip)
 
 ### 2.2 版操作
 
@@ -60,6 +62,8 @@
 把 `docs/` 内的所有文件原样放进网站的一个独立子目录，如 `/frangi-pvs/`。保留 `assets/` 和脚本压缩包。所有站内地址都使用相对路径。
 
 ## 修改文档
+
+总入口位于 `theme/home.html`，构建后发布到 `docs/index.html`。PVS 概览由 `chapters/index.md` 生成到 `docs/pvs.html`，ALPS 概览保留在 `docs/alps/index.html`。首页只引用已审核过的公开配图。
 
 正文位于 `chapters/`，页面样式、导航模板和脚本位于 `theme/`，计算程序位于 `software/PVS_Frangi/`。新增章节时同步更新 `build.py` 中的章节顺序。保留正文里的 `<!-- experiment -->` 和 `<!-- review-sheet -->`，生成页面时会在这里插入配图、交互演示和空白记录表。
 

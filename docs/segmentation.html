@@ -20,15 +20,15 @@
 </svg>
 <header class="mast"><div class="wrap top">
 <button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
-<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
+<a class="brand" href="pvs.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
 <span class="version">v2.2</span><a class="course" href="alps/index.html">DTI-ALPS</a>
 <button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
 <div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html" aria-current="page">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a><a href="direction.html">C　方向与切面</a></nav>
-<main><article id="segmentation"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>影像预处理</div><h1>去颅骨与组织分割</h1>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="pvs.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html" aria-current="page">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a><a href="direction.html">C　方向与切面</a></nav>
+<main><article id="segmentation"><div class="crumb"><a href="index.html">实操首页</a><i>/</i><a href="pvs.html">操作手册</a><i>/</i>影像预处理</div><h1>去颅骨与组织分割</h1>
 <p>在已配置 FSL 的终端运行 <code>fsl &amp;</code> 打开主界面。下文界面路径均相对于 <code>subjects/Sub01</code>。命令在项目根目录执行。同一步用界面或命令任选一种。若已有处理结果，请先用练习副本操作。</p>
 <h2 id="segmentation-h1">BET 提取脑组织</h2>
 <p>打开 <strong>BET Brain Extraction</strong>。输入 <code>anat/T1w.nii.gz</code>，输出前缀填写 <code>work_pvs/T1w_brain</code>。Fractional intensity threshold 可以从 0.40 试起，选 Robust brain centre estimation，在 Advanced options 勾选 Output binary brain mask image，点击 Go。</p>

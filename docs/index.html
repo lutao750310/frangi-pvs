@@ -1,114 +1,334 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>用 Frangi 提取 PVS 候选 · Frangi PVS</title>
-<meta name="description" content="Frangi PVS 中文操作手册，使用 FSL 和 FSLeyes 完成影像预处理、三维管状增强、候选复核与结果导出。">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DTI-ALPS 与 Frangi PVS 中文实操手册。用 FSLeyes 绘制四区、筛选与复核候选，在线练习调参并核对结果表。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="assets/brand.svg">
-<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
-<link rel="stylesheet" href="assets/main.css">
+<script>
+  // The previous root page was the PVS overview. Keep its published anchors.
+  if (/^#index(?:-h[1-5])?$/.test(location.hash)) location.replace('pvs.html'+location.hash);
+  try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch{}
+</script>
+<title>类淋巴系统影像实操 · DTI-ALPS 与 Frangi PVS</title>
+<style>
+:root {
+  --ink:#16202a;
+  --navy:#112437;
+  --accent:#164f93;
+  --muted:#515e68;
+  --line:#cbd1d3;
+  --paper:#fcfcf9;
+  --serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",SimSun,serif;
+  --roman:Georgia,"Times New Roman",serif;
+  --mono:Consolas,"Liberation Mono",monospace;
+  --gutter:clamp(28px,3.45vw,48px);
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.65 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p,dl,dd{margin:0}
+a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+button{padding:0;background:none;border:0}
+button:hover,a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+code{font:1em/1.5 var(--mono);overflow-wrap:anywhere}
+svg{vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mast,.mast-left,.meta,.flow,.row,.footer,.info-head,.guide{display:flex;align-items:center}
+.wrap{max-width:1140px;width:90%;margin:0 auto;padding:clamp(30px,5.7vh,72px) 0 28px}
+.mast{justify-content:space-between;border-bottom:2px solid var(--navy);padding-bottom:21px}
+.mast-left{gap:16px}
+.mark{width:49px;height:46px;color:var(--accent)}
+h1{font:700 clamp(27px,2.6vw,35px)/1.35 var(--serif);letter-spacing:.045em;color:var(--navy)}
+.meta{gap:25px;color:var(--muted);font-size:15px}
+.repo{font:16px/1.3 Arial,sans-serif}
+.guide{gap:8px;border-left:1px solid var(--line);padding-left:24px;color:var(--accent)}
+.guide svg{width:19px;height:19px}
+.guide:hover span,.start:hover,.jumps a:hover,.extras a:hover,.row:hover .item,.footer a:hover,dialog a:hover{text-decoration:underline;text-underline-offset:.28em}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,26vw,315px);column-gap:var(--gutter);padding:36px 0 32px}
+.manual{border-right:1px solid var(--line);padding-right:var(--gutter);min-width:0}
+.lesson{display:grid;grid-template-columns:clamp(156px,16vw,196px) 1fr;align-items:center;gap:clamp(22px,2.55vw,36px)}
+.lesson+.lesson{margin-top:30px;border-top:1px solid var(--line);padding-top:30px}
+.plate{display:block;position:relative;overflow:hidden;aspect-ratio:1.13;background:#000}
+.plate img{display:block;position:absolute;max-width:none;height:auto;pointer-events:none}
+.alps img{width:169%;left:-34%;top:-23.1%;clip-path:inset(18.1% 0 29% 0)}
+.pvs img{width:291%;left:-191%;top:-19.5%;clip-path:inset(15.3% 3% 13.4% 68.9%)}
+.plate:before,.plate:after{content:"";position:absolute;z-index:1;inset:50% auto auto 5%;width:4%;height:1px;background:#83898d}
+.plate:after{left:auto;right:5%}
+.flow{justify-content:space-between;gap:14px}
+h2{font:normal clamp(40px,3.6vw,49px)/1.15 var(--roman);letter-spacing:-.035em;color:var(--navy)}
+.start{color:var(--accent);font-size:16px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:9px;min-height:44px}
+.start svg{width:23px;height:20px;transition:transform .15s}
+.start:hover svg{transform:translateX(3px)}
+.topic{font-size:clamp(17px,1.5vw,20px);font-weight:500;margin:7px 0 19px;line-height:1.55;letter-spacing:.035em}
+.jumps,.extras{display:flex;gap:0;flex-wrap:wrap;align-items:center}
+.jumps{font-size:15px;color:var(--muted)}
+.jumps a,.extras a{display:flex;align-items:center;min-height:34px}
+.jumps a:first-child{min-width:6.8em;justify-content:space-between}
+.jumps a:not(:last-child):after{content:"";width:1px;height:12px;background:var(--line);margin:0 clamp(11px,1.15vw,17px)}
+.extras{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);gap:6px clamp(18px,2.15vw,34px);font-size:15px}
+.extras h3{font-size:16px;margin:0;font-weight:600}
+.extras a{gap:8px}
+.extras i{font:italic 20px/1 var(--roman);color:var(--accent)}
+aside h2{font:700 23px/1.5 var(--serif);letter-spacing:.04em}
+.hint{font-size:15px;color:var(--muted);line-height:1.75;margin:8px 0 14px;text-wrap:pretty}
+.downloads{margin-top:14px}
+.row{gap:12px;font-size:15px;min-height:41px}
+.row svg{height:18px;width:18px;color:var(--accent);flex:none}
+.downloads .row{min-height:47px;border-block-end:1px solid var(--line)}
+.downloads .row:first-child{border-block-start:1px solid var(--line)}
+.downloads small{margin-left:auto;color:var(--muted);font:14px/1 var(--mono)}
+.practice{margin-top:25px}
+.practice h2{margin-bottom:9px}
+.practice .row{justify-content:space-between}
+.practice .row::after{content:"→";font:18px/1 Arial,sans-serif;color:var(--accent)}
+.method{display:inline-block;width:3.55em;font:15px/1.2 Arial,sans-serif;color:var(--muted)}
+.footer{justify-content:space-between;gap:14px;color:var(--muted);border-top:1px solid var(--navy);padding:17px 0 0;font-size:14px;flex-wrap:wrap}
+.footer a{color:var(--accent)}
+.footer .links{display:flex;align-items:center;gap:20px}
+dialog{color:var(--ink);background:var(--paper);width:min(630px,93%);max-height:91vh;padding:27px 32px 28px;border:none;box-shadow:0 24px 96px #07132724}
+dialog::backdrop{background:#10192361}
+.info-head{justify-content:space-between;border-bottom:1px solid var(--navy);padding-bottom:14px}
+.info-head h2{font:700 24px/1.4 var(--serif);letter-spacing:.03em}
+.close{width:36px;height:36px}
+.close svg{width:24px;height:24px}
+dialog dt{font-weight:600;margin:14px 0 3px}
+dialog dd{font-size:15px;line-height:1.7;color:var(--muted)}
+dialog a{color:var(--accent)}
+dialog code{font-size:14px;color:var(--ink)}
+dialog .more{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;padding-top:14px;border-top:1px solid var(--line);margin-top:18px}
+@media(max-width:1110px){
+  .wrap{width:92%}
+  :root{--gutter:26px}
+  .jumps{font-size:14px}
+  .jumps a:not(:last-child):after{margin:0 9px}
+  .extras{gap:4px 18px}
+  .extras a{gap:6px}
+  .topic{margin-bottom:12px}
+  .lesson{gap:22px}
+}
+@media(min-width:956px) and (max-height:760px){
+  .wrap{padding:26px 0 16px}
+  .mast{padding-bottom:17px}
+  main{padding:27px 0 24px}
+  .lesson+.lesson{margin-top:25px;padding-top:25px}
+  .extras{margin-top:25px;padding-top:18px}
+  .footer{padding-top:14px}
+}
+@media(max-width:955px){
+  .wrap{max-width:748px;width:89%;padding-top:29px}
+  main{display:block;padding:26px 0}
+  .manual{border:none;padding:0}
+  .lesson{grid-template-columns:26% 1fr;gap:26px}
+  .extras{margin-top:22px;padding-top:16px}
+  .lesson+.lesson{margin-top:22px;padding-top:22px}
+  aside{display:grid;grid-template-columns:40% 1fr;gap:13px 32px;align-items:start;margin-top:22px;border-top:1px solid var(--line);padding-top:22px}
+  .practice{margin-top:0}
+  .row{padding:6px 0;min-height:39px}
+  .hint{font-size:14px}
+  .mast-left{gap:11px}
+  .meta{gap:14px}
+  .guide{padding-left:14px}
+}
+@media(max-width:700px){
+  .repo{display:none}
+  .guide{border:none;padding:0}
+  .plate{aspect-ratio:1.13}
+  .lesson{grid-template-columns:24% 1fr;gap:20px}
+  .topic{letter-spacing:0;margin:4px 0}
+  .extras{gap:0 18px}
+  .extras h3{width:100%;margin-bottom:3px}
+  .jumps a:not(:last-child):after{margin:0 7px}
+  aside{gap:10px 20px;grid-template-columns:41% 1fr}
+  .row{gap:8px;font-size:14px}
+}
+@media(max-width:590px){
+  .wrap{width:90%;padding:22px 0}
+  h1{font-size:clamp(18px,5.35vw,27px);letter-spacing:.015em}
+  .mast{padding-bottom:16px}
+  .guide{font-size:14px}
+  .guide svg{display:none}
+  .mast-left{gap:7px}
+  .mark{width:32px;height:32px}
+  main{padding:22px 0 18px}
+  .lesson{grid-template-columns:28% 1fr;gap:11px 16px}
+  .lesson .text{display:contents}
+  .plate{grid-row:1/3}
+  .flow{align-self:end;gap:6px}
+  .topic{align-self:start;font-size:clamp(14px,3.95vw,18px);margin:0;line-height:1.45}
+  h2{font-size:clamp(24px,7vw,34px)}
+  .start{font-size:14px;gap:4px;min-height:32px}
+  .start svg{width:18px}
+  .jumps{grid-column:1/-1;justify-content:space-between}
+  .jumps a{min-height:36px;font-size:clamp(13px,3.7vw,16px);color:var(--accent)}
+  .jumps a:not(:last-child):after{display:none}
+  .jumps a:first-child{min-width:0}
+  .lesson+.lesson{margin-top:14px;padding-top:21px}
+  .extras{margin-top:13px;padding-top:15px;gap:5px 20px}
+  .extras a{font-size:14px;gap:5px}
+  aside{display:block;margin-top:14px;padding-top:20px}
+  aside h2{font-size:20px}
+  .practice{margin-top:22px}
+  .row{gap:14px;font-size:15px;min-height:41px}
+  .footer{font-size:13px;gap:6px;line-height:1.7}
+  .footer p{text-wrap:pretty}
+  .extras{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px 2px}
+  .extras h3{grid-column:1/-1}
+  .extras a{justify-content:start;font-size:clamp(13px,3.6vw,15px)}
+  .extras a:nth-of-type(2){justify-content:center}
+  .extras a:last-child{justify-content:flex-end}
+  dialog{padding:18px 21px 24px}
+}
+@media(max-width:369px){
+  .start svg{display:none}
+  .topic{font-size:13px}
+  .extras{display:flex;gap:0 18px}
+  .lesson{gap:9px 11px}
+}
+@media(prefers-reduced-motion:reduce){.start svg{transition:none}}
+[data-mode="dark"]{--ink:#e6e8eb;--navy:#ecf2f6;--paper:#141a20;--line:#394751;--muted:#b5bfc8;--accent:#91c4ff;color-scheme:dark}
+@media print{
+  [data-mode="dark"]{--ink:black;--navy:black;--muted:#333;--accent:#123f62;--paper:white;--line:#bbb;color-scheme:light}
+  @page{margin:14mm}
+  body{background:white}
+  .wrap{width:100%;padding:0}
+  button,.start{display:none}
+  .plate{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main{display:block}
+  .manual{border:0;padding:0}
+  aside{break-inside:avoid}
+  .footer{font-size:12px}
+}
+</style>
 </head>
 <body>
-<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
-<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
-<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
-<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
-<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
-<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
-</svg>
-<header class="mast"><div class="wrap top">
-<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
-<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">Frangi PVS</a>
-<span class="version">v2.2</span><a class="course" href="alps/index.html">DTI-ALPS</a>
-<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
-<div class="right"><a href="PVS_Frangi.zip" download aria-label="下载脚本包"><svg><use href="#download"/></svg><span>下载脚本</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
-</div></header>
-<div class="wrap layout">
-<div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html" aria-current="page">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a><a href="direction.html">C　方向与切面</a></nav>
-<main><article id="index"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>使用指南</div><h1>用 Frangi 提取 PVS 候选</h1>
-<p>本手册用 FSL 和 FSLeyes 处理同一位受试者的三维 T1 和 FLAIR 影像。你将定位一处血管周围间隙（PVS）候选，调整筛选条件，逐簇练习保留和排除，再核对自动、复核两份结果。</p>
-<p>从原图开始，单例自动计算约需 26 分钟。先看<a href="#index-h5">各步运行时间</a>，安排课前准备。</p>
-<div class="steps"><figure class="step" data-label=""><img alt="示例一 · 先找 A 和 B。把最小体积从 1 提到 5 mm³，B 的黄色标记消失，原始 T1 仍能看到这处暗影。" height="661" src="assets/steps/volume.png" width="1741"/><figcaption>示例一 · 先找 A 和 B。把最小体积从 1 提到 5 mm³，B 的黄色标记消失，原始 T1 仍能看到这处暗影。</figcaption></figure></div>
-<p><strong>跟图做一次。</strong> 在<a href="tuning.html">调参页</a>看 B 为什么消失，再回到 1 mm³，在<a href="panel.html">逐簇复核页</a>的「模拟复核」里排除 B。两次黄标都消失了，计入的白质簇数会相同吗？</p>
-<h2 id="index-h1">从哪里开始</h2>
-<ul>
-<li><strong>有 T1 和 FLAIR 原图</strong>　先<a href="setup.html">准备工作目录</a>，再用 BET、FAST、FIRST 和 FLIRT 生成六个输入文件。</li>
-<li><strong>已经完成预处理</strong>　运行下方检查命令。通过后直接<a href="panel.html">打开 Frangi 面板</a>。</li>
-<li><strong>还没装 FSL</strong>　可以先在浏览器中<a href="tuning.html">试调阈值与体积</a>，观察哪些管段会被保留。</li>
-<li><strong>不确定一簇该不该排除</strong>　打开<a href="appendix.html">附录 A · 白质 PVS 人工复核与典型假阳性</a>，先对照 T1 和 FLAIR 读图，再回面板记录判断。</li>
-<li><strong>明明有暗线，为什么只标出一段</strong>　进入<a href="trace.html">附录 B · 五处候选追踪</a>，先点 ③ 和 ⑤，逐层对照搜索范围与响应。</li>
-<li><strong>轴位是个点，为何换一面就成了线</strong>　打开<a href="direction.html">附录 C · 方向与切面</a>，翻层后转动圆管，比较 PVS 走行与 ALPS 的左右轴。</li>
-</ul>
-<pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh
-</code></pre>
-<h2 id="index-h2">已有旧版结果</h2>
-<p>2.2 的第 03 栏可直接复核，第 04 栏同步统计。默认保留白质边界。复现旧范围时取消「保留白质边界」，核对搜索体素数和参数。已完成复核的病例可从 <a href="outputs.html">Review.py 续做</a>。</p>
-<h2 id="index-h3">这套工具做了什么</h2>
-<p>程序在偏置场校正后的 T1 上增强暗管状结构，结合已配准的 FLAIR 做筛选，再分别统计基底节核团（BG）和幕上白质（WM）内的候选簇数、体积和占比。导出的掩膜可以在 FSLeyes 里重新打开，按每簇的峰值坐标回看原图。</p>
-<p>所有计算都在本机完成。网页不接收影像，也不需要上传病例。软件截图和局部切片来自去标识的教学示例。调参页使用独立的三维合成体，数值与截图分开看。附录 B 使用示例一的局部预计算结果，可点击图像换点。</p>
-<h2 id="index-h4">使用范围</h2>
-<p>适用于影像处理实操和方法探索。一个连通簇不一定对应一条真实的血管周围间隙。请结合相邻层和其他可用序列复核，勿将自动计数用作临床分级。</p>
-<p>有关三维 Frangi 用于 PVS 提取的研究，见 <a href="https://www.nature.com/articles/s41598-018-19781-5" rel="noopener" target="_blank">Ballerini 等，Scientific Reports，2018</a>。本工具的 T1 暗管、FLAIR 筛选和参数预设属于教学实现。</p>
-<h2 id="index-h5">各步运行时间</h2>
-<p><strong>从原图到自动导出，按顺序做约 26 分钟。</strong> 其中 FAST 和 FLIRT 合计约 20 分钟。六项预处理结果都已检查通过，就从 Frangi 开始。图形界面操作、目视质控和逐簇复核另计。</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>步骤</th>
-<th>参考用时</th>
-<th>什么时候可以继续</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="setup.html#setup-h3">T1 网格预检</a></td>
-<td>＜1 秒</td>
-<td>提示网格通过</td>
-</tr>
-<tr>
-<td><a href="segmentation.html#segmentation-h1">BET 去颅骨</a></td>
-<td>22 秒</td>
-<td>脑图和掩膜都已生成</td>
-</tr>
-<tr>
-<td><a href="segmentation.html#segmentation-h2">FAST 分割</a></td>
-<td>12 分钟</td>
-<td>已生成校正 T1 和组织成分图</td>
-</tr>
-<tr>
-<td><a href="segmentation.html#segmentation-h3">FIRST 分割</a></td>
-<td>5 分钟</td>
-<td>已生成核团标签和配准矩阵</td>
-</tr>
-<tr>
-<td><a href="registration.html#registration-h1">FLIRT 配准</a></td>
-<td>8 分钟</td>
-<td>打开配准后的 FLAIR，叠加 T1 核对位置</td>
-</tr>
-<tr>
-<td><a href="setup.html#setup-h4">检查六项输入</a></td>
-<td>＜1 秒</td>
-<td>提示「输入检查通过」</td>
-</tr>
-<tr>
-<td><a href="panel.html">Frangi 计算</a></td>
-<td>1 分钟</td>
-<td>面板显示分区结果，或脚本提示「本次输出」</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>调参还要等多久？</strong> 面板打开后，只改响应阈值或体积下限，就能复用三种尺度的响应图。本例重新筛选不到 1 秒，图层刷新另计。同一输入再次用 <code>--run</code> 复算，读取缓存并导出约需 4 秒。这两项不计入首次用时。</p>
-<p><strong>换电脑怎么估时？</strong> 课前在授课电脑上用同一例试跑，记下 FAST 和 FLIRT 从点击 Go 到输出写完的时间。假设这两步耗时都翻倍，其他步骤用时不变，总计约 46 分钟。CPU 性能、内存是否够用、磁盘读写和同时运行的任务都会影响速度。换影像后，体素总数也会影响耗时。</p>
-<blockquote>
-<p><strong>45 分钟实操课</strong>　提前完成预处理并验证一次面板。等待时先查任务状态和输出文件，不要重复点 Go。FIRST 在部分环境会后台运行，终端返回后仍要确认两个输出都已写完。</p>
-</blockquote>
-<p>本表使用一例教学数据，T1 约 1 × 0.5 × 0.5 mm。测试环境为 Linux 台式机（Core i9、本地固态硬盘）和 FSL 6.0.7.19。预处理取各步成功运行的日志，Frangi 2.2 用 <code>--run</code> 实测，含自动导出。总时长按各步用时相加估算。</p><div class="pager"><span></span><a href="setup.html"><small>下一章</small>安装与文件准备</a></div></article></main>
-<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+<div class="wrap">
+<header class="mast">
+  <div class="mast-left">
+    <svg class="mark" viewBox="0 0 54 48" aria-hidden="true">
+      <g transform="translate(27 24) rotate(-28)" stroke-width="1.45">
+        <ellipse cx="-12" cy="0" rx="10" ry="20"/>
+        <ellipse cx="-6" cy="0" rx="10" ry="20"/>
+        <ellipse cx="0" cy="0" rx="10" ry="20"/>
+        <ellipse cx="6" cy="0" rx="10" ry="20"/>
+        <ellipse cx="12" cy="0" rx="10" ry="20"/>
+      </g>
+    </svg>
+    <h1>类淋巴系统影像实操</h1>
+  </div>
+  <div class="meta">
+    <a class="repo" href="https://github.com/lutao750310/frangi-pvs" rel="noopener">GitHub ↗</a>
+    <button type="button" class="guide" aria-haspopup="dialog" aria-controls="info">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>
+      <span>使用说明</span>
+    </button>
+  </div>
+</header>
+<main>
+  <section class="manual" aria-label="实操目录">
+    <article class="lesson">
+      <a class="plate alps" href="alps/orient.html" aria-label="打开 ALPS 实操，定位侧脑室体部" tabindex="-1">
+        <img alt="扩散张量主方向彩图" src="alps/assets/steps/v1.png">
+      </a>
+      <div class="text">
+        <div class="flow">
+          <h2><a href="alps/index.html" aria-label="DTI-ALPS 完整教程">DTI-ALPS</a></h2>
+          <a class="start" href="alps/orient.html" aria-label="进入 ALPS 实操">进入实操<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22M15 3L22 10L15 17"/></svg></a>
+        </div>
+        <p class="topic">单掩膜绘制与双侧指数计算</p>
+        <nav class="jumps" aria-label="ALPS 章节">
+          <a href="alps/prep.html">DWI 预处理</a>
+          <a href="alps/place.html">绘制四区</a>
+          <a href="alps/move.html">调整位置</a>
+          <a href="alps/outputs.html">导出结果</a>
+        </nav>
+      </div>
+    </article>
+    <article class="lesson">
+      <a class="plate pvs" href="panel.html" aria-label="打开 PVS 实操，核对搜索范围" tabindex="-1">
+        <img alt="基底节与白质搜索区叠图" src="assets/steps/registration.png">
+      </a>
+      <div class="text">
+        <div class="flow">
+          <h2><a href="pvs.html" aria-label="PVS 完整教程">PVS</a></h2>
+          <a class="start" href="panel.html" aria-label="进入 PVS 实操">进入实操<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 10H22M15 3L22 10L15 17"/></svg></a>
+        </div>
+        <p class="topic">Frangi 筛选与人工复核</p>
+        <nav class="jumps" aria-label="PVS 章节">
+          <a href="segmentation.html">T1 预处理</a>
+          <a href="tuning.html">调整参数</a>
+          <a href="panel.html#panel-h4">逐簇复核</a>
+          <a href="outputs.html">解读结果</a>
+        </nav>
+      </div>
+    </article>
+    <nav class="extras" aria-label="PVS 交互附录">
+      <h3>PVS 附录</h3>
+      <a href="appendix.html"><i>A</i>白质候选复核</a>
+      <a href="trace.html"><i>B</i>五处候选追踪</a>
+      <a href="direction.html"><i>C</i>方向与切面</a>
+    </nav>
+  </section>
+  <aside aria-label="下载与练习">
+    <section>
+      <h2>上机工具</h2>
+      <p class="hint">在装有 FSL 和 FSLeyes 的 Linux 电脑上使用。工具包仅含程序和说明，影像需自行准备。</p>
+      <nav class="downloads" aria-label="下载工具包">
+        <a class="row" href="alps/ALPS_SingleMask.zip" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span class="item">ALPS 单掩膜面板</span><small>ZIP</small>
+        </a>
+        <a class="row" href="PVS_Frangi.zip" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span class="item">Frangi PVS 2.2 脚本</span><small>ZIP</small>
+        </a>
+      </nav>
+    </section>
+    <nav class="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">在线练习</h2>
+      <a class="row" href="alps/move.html#move-lab"><span class="item"><span class="method">ALPS</span>只移动画偏的 ROI</span></a>
+      <a class="row" href="alps/qc.html#qc-h1"><span class="item"><span class="method">ALPS</span>核对纤维方向</span></a>
+      <a class="row" href="alps/outputs.html#read-result"><span class="item"><span class="method">ALPS</span>用一行 CSV 复算指数</span></a>
+      <a class="row" href="tuning.html#tuning-h1"><span class="item"><span class="method">PVS</span>改变阈值和最小体积</span></a>
+      <a class="row" href="panel.html#review-trial"><span class="item"><span class="method">PVS</span>比较排除前后的结果</span></a>
+    </nav>
+  </aside>
+</main>
+<footer class="footer">
+  <p>在线练习可直接在浏览器内完成。图像与结果仅供教学。</p>
+  <nav class="links" aria-label="操作排错"><a href="alps/help.html">ALPS 排错</a><a href="faq.html">PVS 常见问题</a></nav>
+</footer>
 </div>
-<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
-<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
-<script src="assets/search.js"></script><script src="assets/main.js"></script>
+<dialog id="info" aria-labelledby="title">
+  <div class="info-head">
+    <h2 id="title">使用说明</h2>
+    <button class="close" aria-label="关闭说明" type="button" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+  </div>
+  <dl>
+    <dt>从原图开始</dt>
+    <dd>有单壳 DWI、bval 和 bvec 时，按<a href="alps/index.html">《DTI-ALPS》</a>准备文件、校正并拟合张量。有三维 T1 和 FLAIR 时，按<a href="pvs.html">《Frangi PVS》</a>准备分割和配准结果。</dd>
+    <dt>已完成预处理</dt>
+    <dd>点「进入实操」。ALPS 从<a href="alps/orient.html">加载张量、FA 与 V1</a>开始。PVS 请先<a href="setup.html#setup-h4">核对六项输入</a>，再打开 Frangi 面板。</dd>
+    <dt>只有浏览器</dt>
+    <dd>选择在线练习，或在<a href="trace.html">附录 B</a>逐层追踪五处候选，在<a href="direction.html">附录 C</a>转动圆管、比较三种切面。无需安装软件或上传影像。</dd>
+    <dt>安排上机时间</dt>
+    <dd>两份手册分别记录了<a href="alps/index.html#timing">扩散影像处理用时</a>和<a href="pvs.html#index-h5">结构影像处理用时</a>。更换电脑或扫描序列后，建议先试跑一例。</dd>
+  </dl>
+  <div class="more">
+    <a href="alps/prep.html">ALPS 文件准备</a>
+    <a href="setup.html">PVS 安装与输入检查</a>
+    <a href="https://github.com/lutao750310/frangi-pvs" rel="noopener">GitHub 仓库 ↗</a>
+  </div>
+</dialog>
+<script>
+const info=document.getElementById('info');
+document.querySelector('.guide').onclick=()=>info.showModal();
+info.querySelector('.close').onclick=()=>info.close();
+info.addEventListener('click',event=>{
+  if(event.target!==info)return;
+  const r=info.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)info.close();
+});
+</script>
 </body></html>

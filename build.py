@@ -193,10 +193,40 @@ def build():
             info.external_attr=(0o100755 if name=='launch.sh' else 0o100644)<<16
             z.writestr(info, src.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
     build_pages(alps_public.CHAPTERS, alps_dir, reviewed, alps=True)
+    build_home(screens,reviewed)
+
+def build_home(pvs,alps):
+    """Use only the two existing public figures and local manual links."""
+    page=read('home.html')
+    doc=Soup(page,'html.parser')
+    images={'assets/steps/registration.png':(pvs,(1741,688)),
+            'alps/assets/steps/v1.png':(alps,(1010,918))}
+    if {el.get('src') for el in doc.select('img')}!=images.keys():
+        raise ValueError('Unexpected home page images')
+    for path,(checked,size) in images.items():
+        if checked.get(Path(path).name)!=size:
+            raise ValueError(f'Check the home page figure layout: {path}')
+    if re.search(r'(?i)class[.]sh|glymph_|sub0[0-9]|base64,|file:///|/home/',page):
+        raise ValueError('Do not publish classroom data or local links')
+    for a in doc.select('a[href]'):
+        href=a['href']
+        if href=='https://github.com/lutao750310/frangi-pvs':continue
+        path,_,anchor=href.partition('#')
+        dest=out/path
+        if not dest.resolve().is_relative_to(out.resolve()) or not dest.is_file():
+            raise ValueError(f'Missing home page link: {path}')
+        if anchor and not Soup(dest.read_text(encoding='utf8'),'html.parser').find(id=anchor):
+            raise ValueError(f'Invalid home page link: {href}')
+    (out/'index.html').write_text(page,encoding='utf8')
 
 
 def build_pages(book, directory, screens, alps=False):
     source=base/'chapters'
+    # Keep the original PVS chapter IDs for bookmarks and the offline guide.
+    routes=[('pvs' if not alps and name=='index' else name,group,title)
+            for name,group,title in book]
+    overview=routes[0][0]+'.html'
+    landing='../index.html' if alps else 'index.html'
     assets='assets/' if not alps else '../assets/'
     css=f'<link rel="stylesheet" href="{assets}main.css">'
     js=f'<script src="assets/search.js"></script><script src="{assets}main.js"></script>'
@@ -211,12 +241,13 @@ def build_pages(book, directory, screens, alps=False):
         label='下载面板'
         options=dict(brand='DTI-ALPS',edition='单掩膜实操',
             description='在 FSLeyes 中用一张掩膜放置四个 ROI，复核纤维方向、计算双侧 ALPS 并核对 CSV。',
-            other='<a class="course" href="../index.html">Frangi PVS</a>',
+            other='<a class="course" href="../pvs.html">Frangi PVS</a>',
             privacy="""<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">""")
     download_name='下载单掩膜面板' if alps else '下载脚本包'
     search=[]
     used=set()
     for i,(slug,group,title) in enumerate(book):
+        filename=routes[i][0]+'.html'
         md=(source/(slug+'.md')).read_text(encoding='utf8')
         extensions=['tables','fenced_code','sane_lists']
         if alps:extensions.append('attr_list')
@@ -243,6 +274,9 @@ def build_pages(book, directory, screens, alps=False):
             h=h.replace('<!-- review-sheet -->',review_sheet())
             h=h.replace('<!-- strip -->',strip()).replace('<!-- experiment -->',experiment())
         s=enrich(Soup(h,'html.parser'),slug,screens,alps)
+        if not alps:
+            for link in s.select('a[href]'):
+                link['href']=re.sub(r'^index[.]html(?=#|$)',overview,link['href'])
         if alps and slug=='place':alps_public.colour_labels(s)
         used.update(Path(im['src']).name for im in s.select('figure.step img'))
         for head in s.select('h1,h2,h3'):
@@ -250,15 +284,15 @@ def build_pages(book, directory, screens, alps=False):
             for tag in head.next_siblings:
                 if tag.name in ('h1','h2','h3'):break
                 if tag.name and tag.name!='script':txt.append(tag.get_text(' ',strip=True))
-            url=slug+'.html'+('#'+head['id'] if head.has_attr('id') else '')
+            url=filename+('#'+head['id'] if head.has_attr('id') else '')
             search.append(dict(title=head.get_text(),where=url,excerpt=' '.join(txt)))
         article_id='overview' if alps and slug=='index' else slug
-        article=f'<article id="{article_id}"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>{group}</div>{s}{pager(book,i)}</article>'
-        page=shell(nav=nav(book,i),title=s.h1.get_text(),home='index.html',content=article,
+        article=f'<article id="{article_id}"><div class="crumb"><a href="{landing}">实操首页</a><i>/</i><a href="{overview}">操作手册</a><i>/</i>{group}</div>{s}{pager(routes,i)}</article>'
+        page=shell(nav=nav(routes,i),title=s.h1.get_text(),home=overview,content=article,
             icon='assets/brand.svg',css=page_css,script=page_js,**page_options,
             download=f'<a href="{package}" download aria-label="{download_name}"><svg><use href="#download"/></svg><span>{label}</span></a>')
         if '%%' in page:raise ValueError('Unresolved template tokens in '+slug)
-        (directory/(slug+'.html')).write_text(page,encoding='utf8')
+        (directory/filename).write_text(page,encoding='utf8')
     if alps and used!=set(screens):raise ValueError('Unused images: '+str(set(screens)-used))
     (directory/'assets'/'search.js').write_text('window.manualIndex='+json.dumps(search,ensure_ascii=False)+';',encoding='utf8')
 if __name__=='__main__':build()
