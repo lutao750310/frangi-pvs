@@ -27,7 +27,7 @@
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html" aria-current="page">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html" aria-current="page">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a></nav>
 <main><article id="tuning"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>Frangi 定量</div><h1>阈值和体积分别筛掉了什么</h1>
 <p>调整响应阈值时，参与连通的体素会变。只提高最小体积时，已经连成的簇保持原来的形状，过小的整簇被移除。</p>
 <h2 id="tuning-h1">试调两个参数</h2>
@@ -126,6 +126,7 @@
 <h2 id="tuning-h3">再只改响应阈值</h2>
 <p>先把最小体积恢复为 1 mm³，比较 0.040、0.060 和 0.080。升高阈值可能使一段响应断开。体素数减少时，连通簇数仍可能增加。</p>
 <p>示例一中，响应从 0.060 降到 0.040 后，WM 总数从 49 增到 146 簇，眼前的 A 和 B 却连成了 1 簇。三维连接可能发生在邻层。改到 0.080 时，WM 剩 22 簇，A 和 B 又分开了。</p>
+<p>如果降到 0.040 仍没有着色，先看搜索范围有没有覆盖。打开<a href="trace.html">附录 B 的观察点 ⑤</a>，对比第 8、9 层。</p>
 <h2 id="tuning-h4">第三次只试 FLAIR 排除</h2>
 <p>在软件中把响应改回 0.060、体积下限改回 1 mm³。第 02 栏切换 FLAIR 底图，计数应保持不变。第 01 栏展开高级设置，比较「达标体素」与「FLAIR 后体素」。只取消第一栏的排除选项，再打开。读取 BG 和 WM 各自两列的变化。</p>
 <p>两区使用白质参考区的同一上限。BG 可能恰好全部通过。检查配准，隐藏叠图，再沿相邻层、另一切面看位置与连续性。通过 FLAIR 筛选不能确认 PVS。</p>

@@ -12,7 +12,7 @@ chapters=[
  ('segmentation','影像预处理','BET、FAST 与 FIRST'),('registration','影像预处理','FLAIR 配准'),
  ('panel','Frangi 定量','定位与逐簇复核'),('tuning','Frangi 定量','阈值与体积筛选'),
  ('script','Frangi 定量','修改脚本与复算'),('outputs','结果与排错','核对导出结果'),('faq','结果与排错','常见问题'),
- ('appendix','附录','A　白质候选复核')]
+ ('appendix','附录','A　白质候选复核'),('trace','附录','B　五处候选追踪')]
 def read(f):return (theme/f).read_text(encoding='utf8')
 def nav(chaps,index,local=False):
     output=prev=''
@@ -131,12 +131,30 @@ def shell(**kw):
     kw.setdefault('privacy','')
     for k,v in kw.items():page=page.replace('%%'+k+'%%',v)
     return page
+def trace_cells():
+    """Only the reviewed local grid and rounded example scores may be embedded."""
+    source=theme/'trace-cells.json'
+    if source.is_symlink() or hashlib.sha256(source.read_bytes()).hexdigest()!='0c103f5d21ae5b0d58fe21802ef3060a859c0c6fb1c07da77da5989135e7fda8':
+        raise ValueError('Unreviewed trace grid')
+    data=json.loads(source.read_text(encoding='utf8'))
+    if set(data)!={'marks','samples','legend','frames'}:
+        raise ValueError('Unexpected trace fields')
+    marks,samples,legend,frames=(data[key] for key in ('marks','samples','legend','frames'))
+    if (len(marks)!=5 or len(samples)!=5 or len(frames)!=9 or not 1<=len(legend)<=26
+        or any(not re.fullmatch(r'[CDX]--|[BW][LSK]{2}',code) for code in legend)
+        or any(not (1<=x<=28 and 1<=y<=52 and 1<=z<=9) for x,y,z in marks)
+        or any(len(row)!=9 or not all(0<=n<=1 for n in row) for row in samples)
+        or any(len(f)!=52 or any(len(r)!=28 or not all(0<=ord(k)-65<len(legend) for k in r) for r in f) for f in frames)):
+        raise ValueError('Invalid trace data')
+    return json.dumps(data,separators=(',',':'))
+
 def build():
     assets=out/'assets'
     assets.mkdir(parents=True,exist_ok=True)
     (out/'.nojekyll').touch()
     screens=install_screens(assets/'steps')
-    for f in ['main.js','main.css','brand.svg']:shutil.copyfile(theme/f,assets/f)
+    if screens['trace-tiles.png']!=(336,156):raise ValueError('Invalid trace image')
+    for f in ['main.js','main.css','brand.svg','trace.js','trace.css']:shutil.copyfile(theme/f,assets/f)
     (assets/'phantom').mkdir(exist_ok=True)
     for f in ['response','signal']+[f'{a}-{b}' for a in (40,60,80) for b in (1,2,5)]:
         shutil.copyfile(theme/'phantom'/(f+'.png'),assets/'phantom'/(f+'.png'))
@@ -186,6 +204,15 @@ def build_pages(book, directory, screens, alps=False):
         extensions=['tables','fenced_code','sane_lists']
         if alps:extensions.append('attr_list')
         h=markdown(md,extensions=extensions)
+        page_css,page_js,page_options=css,js,options.copy()
+        if not alps and slug=='trace':
+            h=h.replace('<!-- trace-view -->','<div class="tr-host" id="trace-start"><noscript>启用 JavaScript 后可操作九层图像，或直接阅读下方对照表。</noscript></div>')
+            for view in ('overview','pairs'):
+                h=h.replace(f'<!-- trace-{view} -->', f'<div class="tr-strip" data-strip="{view}"></div>')
+            page_css+='<link rel="stylesheet" href="assets/trace.css">'
+            page_js+=f'<script type="application/json" id="trace-cells">{trace_cells()}</script><script src="assets/trace.js"></script>'
+            page_options['privacy']="""<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">"""
+            page_options['description']='五处候选逐层追踪。对照局部 T1、FLAIR 和搜索范围，辨别相邻层断色的原因。'
         if alps:
             h=alps_public.insert_exercises(h)
         else:
@@ -204,7 +231,7 @@ def build_pages(book, directory, screens, alps=False):
         article_id='overview' if alps and slug=='index' else slug
         article=f'<article id="{article_id}"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>{group}</div>{s}{pager(book,i)}</article>'
         page=shell(nav=nav(book,i),title=s.h1.get_text(),home='index.html',content=article,
-            icon='assets/brand.svg',css=css,script=js,**options,
+            icon='assets/brand.svg',css=page_css,script=page_js,**page_options,
             download=f'<a href="{package}" download aria-label="{download_name}"><svg><use href="#download"/></svg><span>{label}</span></a>')
         if '%%' in page:raise ValueError('Unresolved template tokens in '+slug)
         (directory/(slug+'.html')).write_text(page,encoding='utf8')

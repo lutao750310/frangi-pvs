@@ -27,7 +27,7 @@
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html" aria-current="page">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html" aria-current="page">手册概览</a><a href="setup.html">安装与文件准备</a><b>影像预处理</b><a href="segmentation.html">BET、FAST 与 FIRST</a><a href="registration.html">FLAIR 配准</a><b>Frangi 定量</b><a href="panel.html">定位与逐簇复核</a><a href="tuning.html">阈值与体积筛选</a><a href="script.html">修改脚本与复算</a><b>结果与排错</b><a href="outputs.html">核对导出结果</a><a href="faq.html">常见问题</a><b>附录</b><a href="appendix.html">A　白质候选复核</a><a href="trace.html">B　五处候选追踪</a></nav>
 <main><article id="index"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>使用指南</div><h1>用 Frangi 提取 PVS 候选</h1>
 <p>本手册用 FSL 和 FSLeyes 处理同一位受试者的三维 T1 和 FLAIR 影像。你将定位一处血管周围间隙（PVS）候选，调整筛选条件，逐簇练习保留和排除，再核对自动、复核两份结果。</p>
 <div class="steps"><figure class="step" data-label=""><img alt="示例一 · 先找 A 和 B。把最小体积从 1 提到 5 mm³，B 的黄色标记消失，原始 T1 仍能看到这处暗影。" height="661" src="assets/steps/volume.png" width="1741"/><figcaption>示例一 · 先找 A 和 B。把最小体积从 1 提到 5 mm³，B 的黄色标记消失，原始 T1 仍能看到这处暗影。</figcaption></figure></div>
@@ -38,6 +38,7 @@
 <li><strong>已经完成预处理</strong>　运行下方检查命令。通过后直接<a href="panel.html">打开 Frangi 面板</a>。</li>
 <li><strong>还没装 FSL</strong>　可以先在浏览器中<a href="tuning.html">试调阈值与体积</a>，观察哪些管段会被保留。</li>
 <li><strong>不确定一簇该不该排除</strong>　打开<a href="appendix.html">附录 A · 白质 PVS 人工复核与典型假阳性</a>，先对照 T1 和 FLAIR 读图，再回面板记录判断。</li>
+<li><strong>明明有暗线，为什么只标出一段</strong>　进入<a href="trace.html">附录 B · 五处候选追踪</a>，先点 ③ 和 ⑤，逐层对照搜索范围与响应。</li>
 </ul>
 <pre><code class="language-bash">bash PVS_Frangi/check_inputs.sh
 </code></pre>
@@ -45,7 +46,7 @@
 <p>2.2 的第 03 栏可直接复核，第 04 栏同步统计。默认保留白质边界。复现旧范围时取消「保留白质边界」，核对搜索体素数和参数。已完成复核的病例可从 <a href="outputs.html">Review.py 续做</a>。</p>
 <h2 id="index-h3">这套工具做了什么</h2>
 <p>程序在偏置场校正后的 T1 上增强暗管状结构，结合已配准的 FLAIR 做筛选，再分别统计基底节核团（BG）和幕上白质（WM）内的候选簇数、体积和占比。导出的掩膜可以在 FSLeyes 里重新打开，按每簇的峰值坐标回看原图。</p>
-<p>所有计算都在本机完成。网页不接收影像，也不需要上传病例。软件截图和局部切片来自去标识的教学示例。交互调参采用独立的三维合成体，数值与截图分开看。点图可放大。</p>
+<p>所有计算都在本机完成。网页不接收影像，也不需要上传病例。软件截图和局部切片来自去标识的教学示例。调参页使用独立的三维合成体，数值与截图分开看。附录 B 使用示例一的局部预计算结果，可点击图像换点。</p>
 <h2 id="index-h4">使用范围</h2>
 <p>适用于影像处理实操和方法探索。一个连通簇不一定对应一条真实的血管周围间隙。请结合相邻层和其他可用序列复核，勿将自动计数用作临床分级。</p>
 <p>有关三维 Frangi 用于 PVS 提取的研究，见 <a href="https://www.nature.com/articles/s41598-018-19781-5" rel="noopener" target="_blank">Ballerini 等，Scientific Reports，2018</a>。本工具的 T1 暗管、FLAIR 筛选和参数预设属于教学实现。</p><div class="pager"><span></span><a href="setup.html"><small>下一章</small>安装与文件准备</a></div></article></main>
