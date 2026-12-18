@@ -4,17 +4,46 @@
 
 ## 给 Eddy 准备两个文本文件
 
-用纯文本编辑器在 `work_fsl` 里新建下面两份文件。先从采集记录确认这批 DWI 的设置。示例假设所有卷使用同一个设置。`acqparams.txt` 一行四个数，`index.txt` 一行 31 个 1，表示每卷都用第一行采集设置。已存在文件时先核实，不要覆盖其他病例的参数。
+**快速生成**　点代码框右上角的复制按钮，回到第 01 节已经进入 `work_fsl` 的终端，粘贴后按回车。脚本会读取 DWI 卷数，一次生成 `acqparams.txt` 和 `index.txt`。若任一文件已存在，脚本会停止，不覆盖原文件。
+
+> **仅限所有卷使用同一采集设置。** `0 1 0 0.05` 是课堂演示的假设值，原始采集参数未能独立确认。脚本只读取卷数。用自己的 DWI 时，请先根据采集记录修改 `acq` 这一行，不能从 FLAIR 推断。若各卷设置不同，跳过脚本，按下方手动方法填写。
+
+```bash
+python3 - <<'PY'
+from os.path import isfile, lexists
+from subprocess import check_output
+
+acq = "0 1 0 0.05"  # 课堂假设值
+dwi = "../dwi_alps/dwi_b1000.nii.gz"
+if not isfile(dwi):
+    raise SystemExit("找不到 DWI，请检查当前目录和文件名。")
+if lexists("acqparams.txt") or lexists("index.txt"):
+    raise SystemExit("已有文件，未写入。请核对两份文件。")
+n = int(check_output(["fslval", dwi, "dim4"]))
+if n < 2:
+    raise SystemExit("请检查输入是否为多卷 DWI。")
+with open("acqparams.txt", "x") as a, open("index.txt", "x") as i:
+    print(acq, file=a)
+    print(" ".join(["1"] * n), file=i)
+print(f"已生成两个文件，index.txt 共 {n} 个 1。")
+PY
+```
+
+**手动填写**　也可以用纯文本编辑器在 `work_fsl` 里建这两个文件。已用脚本生成的可直接核对。
+
+- `acqparams.txt` 每种设置写一行，前三列是 DWI 图像轴上的相位编码方向和正负号，第四列是总读出时间（秒）。
+- `index.txt` 按 DWI 卷顺序写一行数字，每卷对应一个采集参数行号，从 1 开始。用空格分隔，b0 也计入。本例 31 卷都用第一行，所以写 31 个 `1`。
+
+**运行 Eddy 前核对**　先看采集参数和每卷的行号，再比较最后两条命令的数字。本例都应为 `31`。缺文件或数量不符时，先检查当前目录和输入，再运行 Eddy。
 
 ```bash
 cat acqparams.txt
-wc -w index.txt
+cat index.txt
+wc -w < index.txt
 fslval ../dwi_alps/dwi_b1000.nii.gz dim4
 ```
 
-上面三条命令用于核对。`acqparams.txt` 的前三列表示 DWI 图像轴上的相位编码方向与正负号，第四列是总读出时间（秒）。`index.txt` 的数字个数应等于 DWI 卷数，每个数字对应前一个文件的行号，从 1 开始。
-
-> **先核实采集信息。** 课堂旧记录中的 `0 1 0 0.05` 是假设值，原始相位编码方向和总读出时间未能独立确认。不要从 FLAIR 推断或直接照抄。若有多种采集设置，按实际顺序填写各卷的行号。本例没有反向 b0 或场图，未做磁敏感畸变校正。
+本例没有反向 b0 或场图，未做磁敏感畸变校正。
 
 ## Eddy 填写与验收
 
