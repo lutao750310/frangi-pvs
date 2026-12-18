@@ -2,6 +2,8 @@
 import base64
 import csv
 import io
+import hashlib
+import json
 
 CHAPTERS = [
     ('index', '使用指南', '手册概览'),
@@ -13,6 +15,7 @@ CHAPTERS = [
     ('qc', '单掩膜实操', '06　方向复核'),
     ('outputs', '结果与排错', '07　保存与读表'),
     ('help', '结果与排错', '08　现场排错'),
+    ('bet', '附录', 'A　BET 七档阈值对照'),
 ]
 
 SHIFT = """<details id="shiftSummary"><summary>查看两次实测结果</summary>
@@ -80,3 +83,36 @@ def colour_labels(document):
     for cell, colour in zip(cells, ['#ffb735', '#fb6082', '#34d7f0', '#ae8cff']):
         badge = document.new_tag('span', attrs={'class': 'badge', 'style': 'background:' + colour})
         cell.string.wrap(badge)
+
+
+def bet_exercise(content,path):
+    """Embed only reviewed local teaching windows, never the source volumes."""
+    raw=path.read_bytes()
+    expected='f84849b6dd1592f7dd1b1081387dd0e20627b59af371151a4d06f1306b1a84d1'
+    if path.is_symlink() or hashlib.sha256(raw).hexdigest()!=expected:
+        raise ValueError('Unexpected BET teaching data')
+    data=json.loads(raw)
+    if (set(data)!={'levels','ml','views'} or len(data['views'])!=5
+            or data['levels']!=[15,20,25,30,35,40,50]
+            or len(data['ml'])!=7 or not all(0<v<3000 for v in data['ml'])):
+        raise ValueError('Invalid BET series')
+    for group in data['views']:
+        if len(group)!=3:
+            raise ValueError('Expected three local slices per view')
+        for grey,flags in group:
+            for encoded,limit in [(grey,63),(flags,127)]:
+                pixels=base64.b64decode(encoded,validate=True)
+                if len(pixels)!=80*72 or max(pixels)>limit:
+                    raise ValueError('Invalid BET patch')
+    rows=''.join(f'<tr><td>{level/100:.2f}</td><td>{v:.1f}</td><td>{v-data["ml"][-1]:+.1f}</td></tr>'
+                 for level,v in zip(data['levels'],data['ml']))
+    table=('<table><thead><tr><th>阈值</th><th>掩膜体积 (mL)</th><th>较 0.50 净变化 (mL)</th>'
+           f'</tr></thead><tbody>{rows}</tbody></table>')
+    host=('<section id="bet-lab" aria-label="BET 七档交互对照">'
+          '启用 JavaScript 可切换掩膜和相邻层。下方有七档实测结果。'
+          '</section>')
+    for marker,html in [('<!-- bet-demo -->',host),('<!-- bet-results -->',table)]:
+        if content.count(marker)!=1:
+            raise ValueError('Missing or duplicate '+marker)
+        content=content.replace(marker,html)
+    return content,raw.decode('ascii')

@@ -183,7 +183,7 @@ def build():
     alps_assets=alps_dir/'assets'
     alps_assets.mkdir(parents=True,exist_ok=True)
     reviewed=install_screens(alps_assets/'steps', theme/'alps'/'steps')
-    for f in ['brand.svg','lesson.js','lesson.css']:
+    for f in ['brand.svg','lesson.js','lesson.css','bet.js','bet.css']:
         shutil.copyfile(theme/'alps'/f, alps_assets/f)
     with zipfile.ZipFile(alps_dir/'ALPS_SingleMask.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
         for name in ['ALPS_SingleMask.py','alps.py','launch.sh','README.md']:
@@ -253,6 +253,11 @@ def build_pages(book, directory, screens, alps=False):
         if alps:extensions.append('attr_list')
         h=markdown(md,extensions=extensions)
         page_css,page_js,page_options=css,js,options.copy()
+        if alps and slug=='bet':
+            h,samples=alps_public.bet_exercise(h,theme/'alps'/'bet-samples.json')
+            page_css+='<link rel="stylesheet" href="assets/bet.css">'
+            page_js+=f'<script type="application/json" id="bet-samples">{samples}</script><script src="assets/bet.js"></script>'
+            page_options['description']='对照同一张 b0 的七档 BET 脑掩膜，切换相邻层，练习判断边缘覆盖和脑外残留。'
         if not alps and slug=='direction':
             if h.count('<!-- direction-view -->')!=1:raise ValueError('Missing direction exercise')
             h=h.replace('<!-- direction-view -->',direction_demo())

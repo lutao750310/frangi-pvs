@@ -10,7 +10,7 @@
 
 - **已有单壳 DWI**　从[准备文件与脑掩膜](prep.md)开始，一路做到张量拟合。
 - **已经有张量、FA 和 V1**　直接[打开单掩膜面板](orient.md)，再[放置四个 ROI](place.md)。
-- **只有浏览器**　可先[看四个区域依次出现](place.md#place-demo)，[移动一个体素](move.md#move-lab)，再[读一份结果表](outputs.md#read-result)。读表练习使用模拟 CSV。
+- **只有浏览器**　可先[比较 BET 的七档脑掩膜](bet.md)，再[看四个区域依次出现](place.md#place-demo)，[移动一个体素](move.md#move-lab)，最后[读一份结果表](outputs.md#read-result)。读表练习使用模拟 CSV。
 
 ## 最后要交什么
 

@@ -52,6 +52,8 @@ fslroi ../dwi_alps/dwi_b1000.nii.gz b0.nii.gz 0 1
 2. 本例 Fractional intensity threshold 设为 **0.25**。展开 Advanced options，勾选 **Output binary brain mask image**，点 Go。
 3. 将 `nodif_brain_mask.nii.gz` 加到第 0 卷上。图层类型选 Mask，设红色，Opacity 约 35%。滚动查看上下层，检查是否漏掉脑组织或带进大片脑外结构。
 
+> **为什么用 0.25？**　打开[附录 A · BET 七档阈值对照](bet.md)。先看额部，再切到后缘，比较 0.50 和 0.25。判断时既要看有没有漏掉脑组织，也要看是否包入过多脑外结构。
+
 ![图中的输出前缀是 nodif_brain。勾选二值掩膜后会额外生成带 _mask 的文件。](../../theme/alps/steps/bet.png "BET 填写")
 ![红色是掩膜保留的范围。底下仍有原始 b0，不能根据底图上还能看见颅外结构就判断掩膜失败。](../../theme/alps/steps/bet-review.png "红色掩膜核对")
 

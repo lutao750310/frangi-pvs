@@ -81,7 +81,7 @@ aside h2{font:700 23px/1.5 var(--serif);letter-spacing:.04em}
 .downloads small{margin-left:auto;color:var(--muted);font:14px/1 var(--mono)}
 .practice{margin-top:25px}
 .practice h2{margin-bottom:9px}
-.practice .row{justify-content:space-between}
+.practice .row{justify-content:space-between;min-height:37px}
 .practice .row::after{content:"→";font:18px/1 Arial,sans-serif;color:var(--accent)}
 .method{display:inline-block;width:3.55em;font:15px/1.2 Arial,sans-serif;color:var(--muted)}
 .footer{justify-content:space-between;gap:14px;color:var(--muted);border-top:1px solid var(--navy);padding:17px 0 0;font-size:14px;flex-wrap:wrap}
@@ -287,6 +287,7 @@ dialog .more{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;padding-top:14p
     </section>
     <nav class="practice" aria-labelledby="practice-title">
       <h2 id="practice-title">在线练习</h2>
+      <a class="row" href="alps/bet.html"><span class="item"><span class="method">ALPS</span>对照 BET 七档阈值</span></a>
       <a class="row" href="alps/move.html#move-lab"><span class="item"><span class="method">ALPS</span>只移动画偏的 ROI</span></a>
       <a class="row" href="alps/qc.html#qc-h1"><span class="item"><span class="method">ALPS</span>核对纤维方向</span></a>
       <a class="row" href="alps/outputs.html#read-result"><span class="item"><span class="method">ALPS</span>用一行 CSV 复算指数</span></a>

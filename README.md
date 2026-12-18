@@ -11,6 +11,8 @@
 
 ## DTI-ALPS · 一张掩膜放置四个 ROI
 
+**[附录 A · BET 七档阈值对照](https://lutao750310.github.io/frangi-pvs/alps/bet.html)**　先看额部，再看后缘。五处局部窗口各有三层，可切换轮廓、填充、差异和底图，支持放大投屏。
+
 从[单壳 DWI 预处理](https://lutao750310.github.io/frangi-pvs/alps/prep.html)开始。已有 DTIFIT 输出时可直接[打开面板](https://lutao750310.github.io/frangi-pvs/alps/orient.html)，在普通浏览模式下依次放置左投射、左联合、右投射、右联合。画偏时可[只移动一个方块](https://lutao750310.github.io/frangi-pvs/alps/move.html#move-lab)，复核后保存一张标签图和一份 CSV。
 
 [读表练习](https://lutao750310.github.io/frangi-pvs/alps/outputs.html#read-result)提供模拟 CSV，可在浏览器本地复算八个扩散系数对应的指数。操作截图是去标识的教学示例，模拟表数值与截图独立。网站和下载包不提供原始 MRI、病例掩膜或真实结果表。
@@ -72,6 +74,8 @@
 附录 C 使用 `theme/direction.js`、`theme/direction.css` 与 `theme/direction-cells.json`。三组数据只含局部相对偏移，构建时校验摘要、范围和体素数。请勿加入原始坐标、病例编号或图像。
 
 ALPS 章节在 `chapters/alps/`，配套样式与练习在 `theme/alps/` 和 `alps_public.py`，面板源码在 `software/ALPS_SingleMask/`。读表练习只使用构建时生成的虚构数据。不要以课堂版 HTML 或含病例结果的压缩包替换公开版。
+
+ALPS 附录 A 使用独立的 `theme/alps/bet.js`、`bet.css` 和经审核的 `bet-samples.json`。构建时核对摘要、灰度级、局部尺寸、切片数量和七档掩膜值。仅使用局部相对层号，禁止加入原始影像、绝对坐标或本地讲者页。
 
 截图源文件位于 `theme/steps/` 和 `theme/alps/steps/`。只使用逐张核对过的公开版 PNG。请先在仓库外移除身份信息、原始编号、路径和图片元数据，排查面部特征，再将审核后的文件名和 SHA-256 写入对应文件夹的 `checked.sha256`。构建时按清单核对并复制。论文图使用原文链接。
 

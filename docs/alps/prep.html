@@ -27,7 +27,7 @@
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html" aria-current="page">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html" aria-current="page">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a><b>附录</b><a href="bet.html">A　BET 七档阈值对照</a></nav>
 <main><article id="prep"><div class="crumb"><a href="../index.html">实操首页</a><i>/</i><a href="index.html">操作手册</a><i>/</i>影像预处理</div><h1>准备单壳 DWI 和脑掩膜</h1>
 <p>这一步要得到 <code>nodif_brain_mask.nii.gz</code>。它圈定预处理的脑内范围。后面手工标记的四区掩膜另存为 <code>roi_ALPS.nii.gz</code>，两张图用途不同。</p>
 <h2 id="prep-h1">打开正确的目录</h2>
@@ -65,6 +65,9 @@ fsl &amp;
 <li>本例 Fractional intensity threshold 设为 <strong>0.25</strong>。展开 Advanced options，勾选 <strong>Output binary brain mask image</strong>，点 Go。</li>
 <li>将 <code>nodif_brain_mask.nii.gz</code> 加到第 0 卷上。图层类型选 Mask，设红色，Opacity 约 35%。滚动查看上下层，检查是否漏掉脑组织或带进大片脑外结构。</li>
 </ol>
+<blockquote>
+<p><strong>为什么用 0.25？</strong>　打开<a href="bet.html">附录 A · BET 七档阈值对照</a>。先看额部，再切到后缘，比较 0.50 和 0.25。判断时既要看有没有漏掉脑组织，也要看是否包入过多脑外结构。</p>
+</blockquote>
 <div class="steps"><figure class="step" data-label="BET 填写"><img alt="图中的输出前缀是 nodif_brain。勾选二值掩膜后会额外生成带 _mask 的文件。" height="370" src="assets/steps/bet.png" width="614"/><figcaption>图中的输出前缀是 nodif_brain。勾选二值掩膜后会额外生成带 _mask 的文件。</figcaption></figure>
 <figure class="step" data-label="红色掩膜核对"><img alt="红色是掩膜保留的范围。底下仍有原始 b0，不能根据底图上还能看见颅外结构就判断掩膜失败。" height="905" src="assets/steps/bet-review.png" width="1060"/><figcaption>红色是掩膜保留的范围。底下仍有原始 b0，不能根据底图上还能看见颅外结构就判断掩膜失败。</figcaption></figure></div>
 <p><strong>用命令完成同一步</strong>　已经用 GUI 跑好就跳过。以下命令接上文单独提取的 b0。</p>
