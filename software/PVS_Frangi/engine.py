@@ -7,7 +7,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 ROOT=Path(__file__).resolve().parent
-VERSION='2.0.0'
+VERSION='2.2.0'
 SCALES=(0.6,1.0,1.4)
 ALPHA=BETA=0.5
 GAMMA=0.10
@@ -93,6 +93,8 @@ def compute(work,domains,out,progress=print):
     inds=np.where((bg|wm)[box])
     loc=tuple(a+s.start for a,s in zip(inds,box))
     reg=np.where(bg[loc],1,2).astype('uint8')
+    boundary=read(ref,domains/'wm_boundary.nii.gz')[loc]>0
+    require(not np.any(boundary & (reg!=2)), '边界带超出白质搜索区。')
     fl=read(ref,work/FL)
     valid=fl[refwm & (fl>0)]
     require(len(valid)>100,'没有足够正值 FLAIR 白质参考体素。')
@@ -116,7 +118,7 @@ def compute(work,domains,out,progress=print):
         voxel_mm3=round(float(np.prod(spacing)),6),t1_wm_median=med,flair_median=float(p50),
         flair_iqr_sigma=float(spread),flair_upper=float(p50+spread),flair_excluded_voxels=int((~ok).sum()),
         method='3D dark-tube Frangi; T1/WM median; scale-normalized physical Hessian; 18 neighbours')
-    np.savez_compressed(out/'scores.npz',xyz=xyz,reg=reg,ok=ok,v=np.stack(values))
+    np.savez_compressed(out/'scores.npz',xyz=xyz,reg=reg,ok=ok,boundary=boundary,v=np.stack(values))
     return meta
 
 def digest(p):
@@ -164,9 +166,28 @@ class Session:
         self.vox=self.meta['voxel_mm3']
         with np.load(cache/'scores.npz',allow_pickle=False) as z:
             self.xyz,self.reg,self.ok,self.v=[z[k] for k in ['xyz','reg','ok','v']]
+            self.keep_boundary='boundary' in z
+            self.boundary=z['boundary'] if self.keep_boundary else np.zeros_like(self.ok)
+        self._update_stats()
+
+    def _update_stats(self):
         self.maximum=self.v.max(axis=0)
         self.axial=(nib.aff2axcodes(self.ref.affine)[2]=='S' and self.ref.affine[2,2]/self.meta['spacing_mm'][2]>.98)
         self.num=[0]+[int(np.sum(self.reg==i)) for i in (1,2)]
+
+    def core_only(self):
+        """Subset before thresholding and labelling, including all denominators and layers."""
+        if not self.keep_boundary:return self
+        import copy
+        core=copy.copy(self)
+        take=~self.boundary
+        core.xyz,core.v=self.xyz[:,take],self.v[:,take]
+        core.reg,core.ok=self.reg[take],self.ok[take]
+        core.boundary=np.zeros_like(core.ok)
+        core.keep_boundary=False
+        core._update_stats()
+        require(core.num[2]>0,'内缩后白质搜索区为空。')
+        return core
 
     def calc(self,threshold=.06,scale=-1,gate=True,minimum=1.,maximum=50.,first_z=None):
         require(0<threshold<=1 and 0<minimum<=maximum and np.isfinite(maximum),'阈值或体积范围错误。')
@@ -177,7 +198,7 @@ class Session:
         allowed=strong & self.ok if gate else strong
         steps=[]
         out=np.zeros_like(self.reg)
-        summary=[]; clusters=[]
+        summary=[]; clusters=[]; members=[]
         for i,name in enumerate(('BG','WM'),1):
             region=(self.reg==i)
             ids=np.flatnonzero(allowed & region)
@@ -201,6 +222,7 @@ class Session:
                     inds=ids[order[ends[k]-sizes[k]:ends[k]]]
                     volume=len(inds)*self.vox
                     peak=inds[np.argmax(score[inds])]
+                    members.append(inds)
                     out[inds]=i
                     x,y,z=map(int,self.xyz[:,peak])
                     sl=self.xyz[2,inds]
@@ -209,7 +231,8 @@ class Session:
                         band='above' if sl.min()>=first_z else 'below' if sl.max()<first_z else 'cross'
                     clusters.append(dict(region=name,x=x,y=y,z=z,z_min=int(sl.min()),z_max=int(sl.max()),
                                          voxels=len(inds),mm3=round(volume,5),peak=round(float(score[peak]),6),
-                                         sigma_mm=SCALES[scale if scale>=0 else int(np.argmax(self.v[:,peak]))],band=band))
+                                         sigma_mm=SCALES[scale if scale>=0 else int(np.argmax(self.v[:,peak]))],band=band,
+                                         wm_boundary_voxels=int(self.boundary[inds].sum())))
             n=int(np.sum(out==i))
             steps.append(dict(region=name,threshold_voxels=int((strong & region).sum()),
                 after_flair_voxels=len(ids),before_volume_clusters=len(sizes),
@@ -225,10 +248,12 @@ class Session:
             summary.append(dict(region='WM_above',search_voxels=d,clusters=sum(c['band']=='above' for c in clusters),
                                 voxels=n,mm3=round(n*self.vox,5),pct=round(100*n/d,6),
                                 crossing=sum(c['band']=='cross' for c in clusters)))
-        clusters.sort(key=lambda c:(c['region'],-c['peak']))
+        order=sorted(range(len(clusters)),key=lambda j:(clusters[j]['region'],-clusters[j]['peak']))
+        clusters=[clusters[j] for j in order]
+        members=[members[j] for j in order]
         cfg=dict(threshold=threshold,scale_mm='max' if scale<0 else SCALES[scale],flair_gate=gate,
-                 min_mm3=minimum,max_mm3=maximum,first_z=first_z)
-        return dict(cfg=cfg,summary=summary,clusters=clusters,mask=out,score=score,steps=steps,strong=strong,allowed=allowed)
+                 min_mm3=minimum,max_mm3=maximum,first_z=first_z,keep_wm_boundary=self.keep_boundary)
+        return dict(cfg=cfg,summary=summary,clusters=clusters,members=members,mask=out,score=score,steps=steps,strong=strong,allowed=allowed)
 
     def dense(self,values):
         a=np.zeros(self.shape,dtype=values.dtype)
@@ -236,11 +261,14 @@ class Session:
         return a
 
     def export(self,result):
+        require(result['cfg']['keep_wm_boundary']==self.keep_boundary,'请使用计算时的白质范围导出。')
         target=self.work/'frangi_results'/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
         target.mkdir(parents=True)
         for i,r in enumerate(('BG','WM'),1):
             save_img(self.ref,target/(r+'_candidate.nii.gz'),self.dense((result['mask']==i).astype('uint8')))
             save_img(self.ref,target/(r+'_domain.nii.gz'),self.dense((self.reg==i).astype('uint8')))
+        if self.keep_boundary:
+            save_img(self.ref,target/'WM_boundary.nii.gz',self.dense(self.boundary))
         z=result['cfg']['first_z']
         if z is not None:
             for key,values in [('candidate',result['mask']),('domain',self.reg)]:
@@ -251,10 +279,13 @@ class Session:
         save_img(self.ref,target/'flair_pass.nii.gz',self.dense(self.ok.astype('uint8')))
         for name,fields in [('summary','region search_voxels clusters voxels mm3 pct crossing'),
                            ('steps','region threshold_voxels after_flair_voxels before_volume_clusters too_small too_large kept_clusters'),
-                           ('clusters','region x y z z_min z_max voxels mm3 peak sigma_mm band')]:
+                           ('clusters','region x y z z_min z_max voxels mm3 peak sigma_mm band wm_boundary_voxels')]:
             with (target/(name+'.csv')).open('w',encoding='utf-8-sig',newline='') as f:
                 w=csv.DictWriter(f,fieldnames=fields.split());w.writeheader();w.writerows(result[name])
         (target/'parameters.json').write_text(json.dumps(dict(self.meta,**result['cfg'],software='PVS_Frangi',version=VERSION,connectivity=18,
+            wm_erosion_mm=0 if self.keep_boundary else 1,
+            wm_boundary_definition='Retained WM minus legacy 1 mm spherical erosion of filled FAST WM',
+            wm_boundary_voxels=int(self.boundary.sum()),flair_excluded_voxels=int((~self.ok).sum()),
             min_voxels=int(np.ceil((result['cfg']['min_mm3']-1e-6)/self.vox)),
             max_voxels=int(np.floor((result['cfg']['max_mm3']+1e-6)/self.vox))),indent=2))
         return target

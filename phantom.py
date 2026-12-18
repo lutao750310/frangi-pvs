@@ -37,6 +37,7 @@ session=engine.Session.__new__(engine.Session)
 session.xyz=np.array(idx);session.reg=np.full(len(idx[0]),2,dtype='uint8')
 session.ok=np.ones_like(session.reg,bool);session.shape=shape
 session.vox=.25**3;session.num=[0,1,len(session.reg)]
+session.boundary=np.zeros_like(session.ok);session.keep_boundary=True
 session.v=v;session.maximum=v.max(axis=0)
 base=np.clip((im[:,:,20]-.54)/.65,0,1)
 grey=np.stack([base]*3,axis=-1)

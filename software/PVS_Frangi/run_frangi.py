@@ -4,6 +4,7 @@
 MIN_MM3   = 1.0     # 每一簇至少多大？单位 mm³，范围 0.01 到 10.00
 THRESHOLD = 0.060   # 每个体素的管状响应下限，范围 0.001 到 0.450
 USE_FLAIR = True    # True 排除 FLAIR 高信号和无信号体素，False 关闭这一步
+KEEP_WM_BOUNDARY = True  # 保留白质边界，False 使用旧版内缩 1 mm 的范围
 SCALE_MM  = "max"   # "max" 取三种尺度中最大响应，单尺度可填 0.6、1.0 或 1.4
 MAX_MM3   = 50.0    # 单簇体积上限，单位 mm³
 # ===== 参数到此结束。修改后保存，重新运行。下方是计算顺序 =====
@@ -20,6 +21,8 @@ def main():
     #    相同输入的三张响应图可复用，改阈值或体积时无需重做滤波。
     cache = prepare(args.work)
     case = Session(args.work, cache)
+    if not options.pop("keep_boundary"):
+        case = case.core_only()
 
     # 2. 各体素先过响应阈值。启用 FLAIR 时再排除高信号及无信号体素。
     #    在 BG、WM 内分别连成簇，再按体积筛选。簇体积 = 体素数 × 单体素体积。

@@ -39,12 +39,15 @@ fslmaths "$OUT_DIR/tmp_bg_raw.nii.gz" -bin \
   -sub "$OUT_DIR/mask_CSF_large_excl.nii.gz" \
   -thr 0.5 -bin "$OUT_DIR/domain_BG.nii.gz"
 
-# Fill enclosed dark T1-PVS holes inside WM before eroding GM/WM interface
-fslmaths "$PVE2" -thr 0.50 -bin -fillh -kernel sphere 1.0 -ero \
+# Keep filled FAST WM. The legacy erosion defines an internal comparison band.
+fslmaths "$PVE2" -thr 0.50 -bin -fillh "$OUT_DIR/tmp_wm_filled.nii.gz"
+fslmaths "$OUT_DIR/tmp_wm_filled.nii.gz" -kernel sphere 1.0 -ero "$OUT_DIR/tmp_wm_core.nii.gz"
+fslmaths "$OUT_DIR/tmp_wm_filled.nii.gz" \
   -mul "$OUT_DIR/mask_supratentorial_CWM.nii.gz" \
   -sub "$OUT_DIR/tmp_first_any.nii.gz" \
   -sub "$OUT_DIR/mask_CSF_large_excl.nii.gz" \
   -thr 0.5 -bin "$OUT_DIR/domain_WM.nii.gz"
+fslmaths "$OUT_DIR/domain_WM.nii.gz" -sub "$OUT_DIR/tmp_wm_core.nii.gz" -thr 0.5 -bin "$OUT_DIR/wm_boundary.nii.gz"
 fslmaths "$PVE2" -thr 0.90 -bin \
   -mul "$OUT_DIR/mask_supratentorial_CWM.nii.gz" \
   -sub "$OUT_DIR/tmp_first_any.nii.gz" \

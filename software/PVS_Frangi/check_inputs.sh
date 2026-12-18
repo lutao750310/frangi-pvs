@@ -37,6 +37,7 @@ if not any(os.access(fsl/'bin'/k,os.X_OK) for k in ('fsl-cluster','cluster')):fa
 if not os.access(work,os.W_OK):fail('工作目录不可写，请使用自己的练习副本。')
 try:
     opts=controls.read_settings(runpy.run_path(str(home/'run_frangi.py')))
+    print('Frangi',eng.VERSION,'  白质范围', '保留白质边界' if opts['keep_boundary'] else '旧版内缩 1 mm')
     print('脚本设置  响应 ≥ %.3f，体积 %g–%g mm³，FLAIR %s，尺度 %s'%(opts['threshold'],opts['minimum'],opts['maximum'],'开' if opts['gate'] else '关','多尺度' if opts['scale']==-1 else str(eng.SCALES[opts['scale']])))
 except Exception as e:fail('请检查 run_frangi.py 的参数。'+str(e))
 ref=None
@@ -53,6 +54,9 @@ for name in eng.INPUTS:
             im=nib.load(path)
             if name==eng.T1:
                 ref=im
+                edges=np.linalg.norm(ref.affine[:3,:3],axis=0)
+                print('T1 网格  '+' × '.join(f'{edge:.7g}' for edge in edges),
+                      ref.header.get_xyzt_units()[0], '  每轴须 ≥ 0.24 且 < 1.001 mm，三维无剪切')
                 spacing=eng.spacing_of(ref)
                 print('T1 体素体积  %.4f mm³'%np.prod(spacing))
             if ref is not None:eng.verify(ref,im,name)

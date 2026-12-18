@@ -26,17 +26,22 @@ def read_settings(values):
     if maximum<minimum: raise ValueError('最大体积不能小于最小体积。')
     gate=values.get('USE_FLAIR')
     if type(gate) is not bool:raise ValueError('USE_FLAIR 请填写 True 或 False。')
+    boundary=values.get('KEEP_WM_BOUNDARY',True)
+    if type(boundary) is not bool:raise ValueError('KEEP_WM_BOUNDARY 请填写 True 或 False。')
     scale=values.get('SCALE_MM')
     if scale=='max':idx=-1
     elif type(scale) in (int,float) and scale in SCALES:idx=SCALES.index(scale)
     else:raise ValueError('SCALE_MM 请填写 "max"、0.6、1.0 或 1.4。')
-    return dict(threshold=threshold,minimum=minimum,maximum=maximum,scale=idx,gate=gate)
+    return dict(threshold=threshold,minimum=minimum,maximum=maximum,scale=idx,gate=gate,keep_boundary=boundary)
 
 def print_results(case,result):
     cfg=result['cfg']
     n=math.ceil((cfg['min_mm3']-1e-6)/case.vox)
     print(f"\n尺度 {cfg['scale_mm']}  响应 ≥ {cfg['threshold']:.3f}  FLAIR 筛选 {'开' if cfg['flair_gate'] else '关'}")
     print(f"每体素 {case.vox:g} mm³，保留 {cfg['min_mm3']:g}–{cfg['max_mm3']:g} mm³，至少 {n} 个体素。")
+    if case.keep_boundary:
+        print('保留白质边界，涉及 %d 簇，请逐簇复核。'%sum(c['wm_boundary_voxels']>0 for c in result['clusters']))
+    else:print('白质内缩 1 mm（旧版范围）。')
     for row,step in zip(result['summary'],result['steps']):
         print(f"{row['region']}  响应达标 {step['threshold_voxels']} → FLAIR 步骤后 {step['after_flair_voxels']} 体素")
         print(f"    连成 {step['before_volume_clusters']} 簇，过小 {step['too_small']}，过大 {step['too_large']}，"
