@@ -62,7 +62,9 @@ fslval ../dwi_alps/dwi_b1000.nii.gz dim4
 | Topup basename | 本例留空 |
 | Output basename | `eddy_corr`，填写前缀，不要新建同名文件夹 |
 
-**等待时可以做什么？** 查看第 03 节的方向图。Eddy 结束后确认 `eddy_corr.nii.gz` 和 `eddy_corr.eddy_rotated_bvecs` 来自同一次运行。打开校正后的 DWI 逐卷复查，并查看 `eddy_corr.eddy_outlier_report`。本例原记录 `--repol=False`，检测到了离群切片，未自动替换。
+**Eddy 要等多久？** 本例 31 卷，CUDA 版约 9 分钟。可先看[第 03 节的方向图](orient.md)。换电脑请参考[各步运行时间](index.md#timing)。
+
+Eddy 结束后确认 `eddy_corr.nii.gz` 和 `eddy_corr.eddy_rotated_bvecs` 来自同一次运行。打开校正后的 DWI 逐卷复查，并查看 `eddy_corr.eddy_outlier_report`。本例原记录 `--repol=False`，检测到了离群切片，未自动替换。
 
 ## DTIFIT 保存六卷张量
 

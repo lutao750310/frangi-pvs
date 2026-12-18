@@ -62,3 +62,15 @@ summary{cursor:pointer;color:var(--blue);font-weight:600}
 }
 #overview .steps figcaption{color:var(--sub)}
 @media print{.steps .step[hidden],article[hidden]{display:block!important}#shiftSummary:not([open]){display:block}}
+
+/* Keep timing labels and durations together on narrow screens. */
+@media (max-width:600px){
+ #overview #timing ~ .scroll :is(th,td){padding:8px 4px;font-size:13px;line-height:1.65}
+ #overview #timing ~ .scroll :is(th,td):nth-child(2){white-space:nowrap;width:1%;padding-inline:6px}
+ #overview #timing ~ .scroll :is(th,td):first-child{width:30%;word-break:keep-all;overflow-wrap:normal}
+ #overview #practice-time ~ .scroll :is(th,td):first-child{width:34%}
+}
+@media print{
+ #overview #timing ~ .scroll{break-inside:avoid}
+ #overview :is(#timing,#practice-time){break-after:avoid}
+}

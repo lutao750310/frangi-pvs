@@ -30,6 +30,7 @@
 <nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html" aria-current="page">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a></nav>
 <main><article id="overview"><div class="crumb"><a href="index.html">操作手册</a><i>/</i>使用指南</div><h1>用一张掩膜计算双侧 ALPS</h1>
 <p>在 FSLeyes 里找到侧脑室旁的投射纤维和联合纤维，左右各放两个感兴趣区（ROI）。四个位置共用一张掩膜，画偏时只移动其中一个。</p>
+<p>第一次跟做，先看<a href="#timing">各步运行时间</a>和<a href="#practice-time">课堂操作建议用时</a>。</p>
 <div class="steps"><figure class="step" data-label="完成示例"><img alt="Demo-A 完成后，左下只有一层 roi_ALPS，右侧面板有四行位置。点击图片可放大，再点一次看原始大小。" height="918" src="assets/steps/overview.png" width="1534"/><figcaption>Demo-A 完成后，左下只有一层 roi_ALPS，右侧面板有四行位置。点击图片可放大，再点一次看原始大小。</figcaption></figure></div>
 <h2 id="index-h1">从哪里开始</h2>
 <ul>
@@ -59,7 +60,118 @@
 </tr>
 </tbody>
 </table></div>
-<p>这是在 <code>work_fsl</code> 里另存的两项成果。原有的脑掩膜和 DTIFIT 输出也要留好。网页配图使用去标识的教学示例。Demo-A、Demo-B 是演示代号。请在授权环境中用自己的 DWI 操作，勿将影像或真实结果提交到公开仓库。</p><div class="pager"><span></span><a href="prep.html"><small>下一章</small>01　准备与 BET</a></div></article></main>
+<p>这是在 <code>work_fsl</code> 里另存的两项成果。原有的脑掩膜和 DTIFIT 输出也要留好。网页配图使用去标识的教学示例。Demo-A、Demo-B 是演示代号。请在授权环境中用自己的 DWI 操作，勿将影像或真实结果提交到公开仓库。</p>
+<h2 id="timing">各步运行时间</h2>
+<p><strong>从单壳 DWI 到张量拟合，本例各步用时相加约 9 分 10 秒。</strong> 其中 Eddy 约 9 分钟。已有同一次拟合的张量、FA 和 V1 时，可以直接从<a href="orient.html">第 03 节</a>开始。选层、放置 ROI 和人工复核请另外留时间。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>软件步骤</th>
+<th>参考用时</th>
+<th>完成后看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="prep.html#prep-h3">提取 b0</a></td>
+<td>2 秒</td>
+<td>得到单卷 b0。BET 能直接读首卷时可跳过</td>
+</tr>
+<tr>
+<td><a href="prep.html#prep-h3">BET 去颅骨</a></td>
+<td>1–2 秒</td>
+<td>叠加 b0，核对覆盖范围</td>
+</tr>
+<tr>
+<td><a href="fit.html#fit-h1">生成文本</a></td>
+<td>＜1 秒</td>
+<td>核对采集设置和 31 个索引</td>
+</tr>
+<tr>
+<td><a href="fit.html#fit-h2">Eddy 校正</a></td>
+<td><strong>约 9 分钟</strong></td>
+<td>校正图和旋转后的方向表均已生成</td>
+</tr>
+<tr>
+<td><a href="fit.html#fit-h3">DTIFIT 拟合</a></td>
+<td>约 7 秒</td>
+<td>张量 6 卷、FA 1 卷、V1 3 卷</td>
+</tr>
+<tr>
+<td><a href="place.html#place-h3">检查输入</a></td>
+<td>＜1 秒</td>
+<td>每区 9 体素，核对方向</td>
+</tr>
+<tr>
+<td><a href="outputs.html#outputs-h1">保存掩膜</a></td>
+<td>＜1 秒</td>
+<td>一张掩膜，四个标签</td>
+</tr>
+<tr>
+<td><a href="outputs.html#outputs-h1">确认并计算</a></td>
+<td>＜1 秒</td>
+<td>8 个系数、3 个指数</td>
+</tr>
+<tr>
+<td><a href="outputs.html#outputs-h1">导出 CSV</a></td>
+<td>＜1 秒</td>
+<td>核对掩膜与表格版本</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>计时依据</strong>　教学示例为 31 卷单壳 DWI，每卷 256 × 256 × 50。Eddy 用时取自本机 FSL 6.0.7.19 的 CUDA 版记录，按命令记录和旋转方向表的写入时间估算。其余步骤在本机复测。BET 从提取好的 b0 开始计时，文本用快速脚本生成，面板操作只计后台计算和文件读写。</p>
+<p><strong>换电脑先测 Eddy。</strong> CPU 版和 CUDA 版的耗时可能相差较大。显卡、卷数、图像大小和校正设置也会影响速度。课前用同一例试跑，从点 Go 计到任务结束并确认两份输出。超过 9 分钟时先查任务状态和日志，避免重复点 Go。</p>
+<h2 id="practice-time">课堂操作要留多久</h2>
+<p>第 01–07 节第一次跟做建议预留 <strong>20–32 分钟</strong>，<strong>不含上表的软件等待时间</strong>。现场讲解、答疑和返工另计。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>跟做环节</th>
+<th>建议预留</th>
+<th>学员动手核对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="prep.html#prep-h2">01 原图与 BET</a></td>
+<td>3–5 分钟</td>
+<td>逐卷看 DWI，停在 b0，检查脑掩膜</td>
+</tr>
+<tr>
+<td><a href="fit.html#fit-h1">02 校正与拟合</a></td>
+<td>2–3 分钟</td>
+<td>核对两份文本，复查校正图和方向表</td>
+</tr>
+<tr>
+<td><a href="orient.html">03 打开面板</a></td>
+<td>3–5 分钟</td>
+<td>对照 FA 和 V1，找侧脑室体部，辨认左右</td>
+</tr>
+<tr>
+<td><a href="place.html#place-demo">04 放置四区</a></td>
+<td>5–8 分钟</td>
+<td>新建一张掩膜，每侧各放两个 ROI</td>
+</tr>
+<tr>
+<td><a href="move.html#move-h1">05 移动与撤销</a></td>
+<td>2–3 分钟</td>
+<td>移动一个方块，确认其余三块未变，再撤销</td>
+</tr>
+<tr>
+<td><a href="qc.html#qc-h2">06 方向复核</a></td>
+<td>3–5 分钟</td>
+<td>逐区定位，对照底图、邻层和主方向</td>
+</tr>
+<tr>
+<td><a href="outputs.html#outputs-h1">07 保存与读表</a></td>
+<td>2–3 分钟</td>
+<td>保存掩膜，计算并导出，核对编号和三个指数</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>45 分钟实操课</strong>　课前备好张量、FA 和 V1。现场可以演示 Eddy 怎么填，再切到已完成预处理的副本，跟做第 03–07 节。这五节建议留 15–24 分钟，优先保证四区定位和方向复核。</p>
+</blockquote><div class="pager"><span></span><a href="prep.html"><small>下一章</small>01　准备与 BET</a></div></article></main>
 <aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
 </div>
 <dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
