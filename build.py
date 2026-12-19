@@ -117,9 +117,8 @@ def enrich(s,slug,screens,alps=False):
     for i,hh in enumerate(s.select('h2,h3')): hh.attrs.setdefault('id',slug+'-h'+str(i+1))
     for el in s.select('a[href]'):
         if el['href']=='../docs/PVS_Frangi.zip':el['href']='PVS_Frangi.zip'
-        if el['href']=='../../docs/alps/ALPS_SingleMask.zip':
-            el['href']='ALPS_SingleMask.zip'
-            el['download']='ALPS_SingleMask.zip'
+        if el['href'] in ('../../docs/alps/ALPS_SingleMask.zip', '../../docs/alps/ALPS_Calculator.zip'):
+            el['href']=el['download']=Path(el['href']).name
         el['href']=re.sub(r'^([a-z-]+)[.]md(?=#|$)',r'\1.html',el['href'])
         if el['href'].startswith('https://'):el['rel']='noopener';el['target']='_blank'
     return s
@@ -185,13 +184,16 @@ def build():
     reviewed=install_screens(alps_assets/'steps', theme/'alps'/'steps')
     for f in ['brand.svg','lesson.js','lesson.css','bet.js','bet.css']:
         shutil.copyfile(theme/'alps'/f, alps_assets/f)
-    with zipfile.ZipFile(alps_dir/'ALPS_SingleMask.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
-        for name in ['ALPS_SingleMask.py','alps.py','launch.sh','README.md']:
-            src=base/'software'/'ALPS_SingleMask'/name
-            if src.is_symlink():raise ValueError(name)
-            info=zipfile.ZipInfo('ALPS_SingleMask/'+name)
-            info.external_attr=(0o100755 if name=='launch.sh' else 0o100644)<<16
-            z.writestr(info, src.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+    # Both panels use the same tensor checks, calculation and CSV writer.
+    for folder, names in [('ALPS_SingleMask', ('ALPS_SingleMask.py','alps.py','launch.sh','README.md')),
+                          ('ALPS_Calculator', ('ALPS_Calculator.py','alps.py','README.md'))]:
+        with zipfile.ZipFile(alps_dir/(folder+'.zip'),'w',compression=zipfile.ZIP_DEFLATED) as z:
+            for name in names:
+                src=base/'software'/('ALPS_SingleMask' if name=='alps.py' else folder)/name
+                if src.is_symlink():raise ValueError(name)
+                info=zipfile.ZipInfo(folder+'/'+name)
+                info.external_attr=(0o100755 if name=='launch.sh' else 0o100644)<<16
+                z.writestr(info, src.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
     build_pages(alps_public.CHAPTERS, alps_dir, reviewed, alps=True)
     build_home(screens,reviewed)
 
@@ -253,6 +255,11 @@ def build_pages(book, directory, screens, alps=False):
         if alps:extensions.append('attr_list')
         h=markdown(md,extensions=extensions)
         page_css,page_js,page_options=css,js,options.copy()
+        page_package,page_download,page_label=package,download_name,label
+        if alps and slug=='four-masks':
+            page_options.update(edition='四掩膜实操',
+                description='在 FSLeyes 中新建四张独立的三维 ROI 掩膜，逐张保存、检查、计算双侧 ALPS 并复算 CSV。')
+            page_package,page_download,page_label='ALPS_Calculator.zip','下载四掩膜计算面板','下载四掩膜面板'
         if alps and slug=='bet':
             h,samples=alps_public.bet_exercise(h,theme/'alps'/'bet-samples.json')
             page_css+='<link rel="stylesheet" href="assets/bet.css">'
@@ -295,7 +302,7 @@ def build_pages(book, directory, screens, alps=False):
         article=f'<article id="{article_id}"><div class="crumb"><a href="{landing}">实操首页</a><i>/</i><a href="{overview}">操作手册</a><i>/</i>{group}</div>{s}{pager(routes,i)}</article>'
         page=shell(nav=nav(routes,i),title=s.h1.get_text(),home=overview,content=article,
             icon='assets/brand.svg',css=page_css,script=page_js,**page_options,
-            download=f'<a href="{package}" download aria-label="{download_name}"><svg><use href="#download"/></svg><span>{label}</span></a>')
+            download=f'<a href="{page_package}" download aria-label="{page_download}"><svg><use href="#download"/></svg><span>{page_label}</span></a>')
         if '%%' in page:raise ValueError('Unresolved template tokens in '+slug)
         (directory/filename).write_text(page,encoding='utf8')
     if alps and used!=set(screens):raise ValueError('Unused images: '+str(set(screens)-used))

@@ -2,7 +2,7 @@
 
 ## 只有一张掩膜，软件却让我选四张
 
-看窗口标题，应为 **DTI-ALPS 单掩膜**。点 File → Run script，选择 `ALPS_SingleMask/ALPS_SingleMask.py`。旧四文件面板和旧的 `calc_alps.sh` 不适用于这张多标签图。
+看窗口标题，应为 **DTI-ALPS 单掩膜**。点 File → Run script，选择 `ALPS_SingleMask/ALPS_SingleMask.py`。一张多标签图只选一次。如果手上有四个独立文件，请改用[附录 B 的四掩膜面板](four-masks.md#calculate)。
 
 ## 面板是空的，或点不了「放在十字线」
 
@@ -25,6 +25,8 @@
 用「浏览」选择上次保存的 `roi_ALPS.nii.gz`。若另存过版本，手动选定正确版本。面板会在输入改变时清空旧结果，重新检查、计算并另存 CSV 即可。只剩 CSV 时可据坐标回查，但表格不能代替掩膜。
 
 ## 只能用 FSLeyes 原生画笔时
+
+需要四个独立文件时，按[附录 B](four-masks.md)每次新建一张。以下步骤用于单张多标签图。
 
 选择三维 FA 作模板，在 Tools → Edit mode 中新建一次空白 3D 掩膜，确认当前图层是新图。选 Draw、2D、Selection size 3，按 1 左投射、2 左联合、3 右投射、4 右联合依次修改 Fill value，在轴位图各点一次。最后只保存一张标签图。退出 Edit mode，交给单掩膜面板检查与计算。
 

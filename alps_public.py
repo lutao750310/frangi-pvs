@@ -16,6 +16,7 @@ CHAPTERS = [
     ('outputs', '结果与排错', '07　保存与读表'),
     ('help', '结果与排错', '08　现场排错'),
     ('bet', '附录', 'A　BET 七档阈值对照'),
+    ('four-masks', '附录', 'B　分四次画掩膜'),
 ]
 
 SHIFT = """<details id="shiftSummary"><summary>查看两次实测结果</summary>
@@ -33,13 +34,13 @@ QUIZ = """<section id="try" class="practice">
 </div><output aria-live="polite"></output></section>"""
 
 
-def simulated_csv():
+def simulated_csv(four=False):
     """Invented coordinates and coefficients, following the panel's CSV schema."""
     keys = ['L_proj', 'L_assoc', 'R_proj', 'R_assoc']
     row = {'subject_id': 'Sim-01', 'layer_tensor': 'dti_tensor',
            'layer_FA': 'dti_FA', 'layer_V1': 'dti_V1'}
     for i, key in enumerate(keys, 1):
-        row['layer_' + key] = f'roi_ALPS#{i}'
+        row['layer_' + key] = 'roi_'+key if four else f'roi_ALPS#{i}'
     for i, (key, x) in enumerate(zip(keys, [72, 80, 48, 40])):
         row['vox_' + key] = 9
         for axis, n in zip('xyz', [x, 60, 24]):
@@ -61,18 +62,23 @@ def simulated_csv():
 
 def insert_exercises(content):
     content = content.replace('<!-- shift -->', SHIFT).replace('<!-- quiz -->', QUIZ)
-    if '<!-- reader -->' in content:
-        raw = simulated_csv().replace('\r\n', '\n')
+    four = '<!-- four-reader -->' in content
+    marker = '<!-- four-reader -->' if four else '<!-- reader -->'
+    if marker in content:
+        mode = 'four' if four else 'single'
+        label = '四掩膜' if four else '单掩膜'
+        filename = 'ALPS_four_simulated.csv' if four else 'ALPS_simulated.csv'
+        raw = simulated_csv(four).replace('\r\n', '\n')
         encoded = base64.b64encode(raw.encode('utf-8-sig')).decode('ascii')
-        reader = f"""<p><a download="ALPS_simulated.csv" href="data:text/csv;charset=utf-8;base64,{encoded}">下载模拟练习表 Sim-01（CSV）</a></p>
-<section class="practice" id="reader">
-<p><strong>复算一份单掩膜 CSV</strong>　请选模拟表或已脱敏的单病例导出表。只在本页读取，不上传。核对数字后仍需回看 ROI。</p>
+        reader = f"""<p><a download="{filename}" href="data:text/csv;charset=utf-8;base64,{encoded}">下载模拟练习表 Sim-01（CSV）</a></p>
+<section class="practice" id="reader" data-masks="{mode}">
+<p><strong>复算一份{label} CSV</strong>　请选模拟表或已脱敏的单病例导出表。只在本页读取，不上传。核对数字后仍需回看 ROI。</p>
 <div class="page-tools">
 <label class="filepick">选择本机 CSV<input aria-label="选择本机 CSV" type="file" accept=".csv,text/csv"></label>
 <button id="reset">清除并恢复模拟表</button>
 </div><div class="resultTable"></div><output aria-live="polite"></output>
 </section><script type="text/plain" id="rawCSV">{raw.strip()}</script>"""
-        content = content.replace('<!-- reader -->', reader)
+        content = content.replace(marker, reader)
     return content
 
 

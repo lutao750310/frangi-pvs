@@ -27,7 +27,7 @@
 </div></header>
 <div class="wrap layout">
 <div class="shade"></div>
-<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a><b>附录</b><a href="bet.html" aria-current="page">A　BET 七档阈值对照</a></nav>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a><b>附录</b><a href="bet.html" aria-current="page">A　BET 七档阈值对照</a><a href="four-masks.html">B　分四次画掩膜</a></nav>
 <main><article id="bet"><div class="crumb"><a href="../index.html">实操首页</a><i>/</i><a href="index.html">操作手册</a><i>/</i>附录</div><h1>附录 A　BET 的阈值怎么调？</h1>
 <p>BET 默认用 <strong>0.50</strong>，这次为什么选 <strong>0.25</strong>？先看额部边缘，再看脑后缘。点「差异」，比较两档各自多保留了哪些区域。</p>
 <section aria-label="BET 七档交互对照" id="bet-lab">启用 JavaScript 可切换掩膜和相邻层。下方有七档实测结果。</section>
@@ -85,7 +85,7 @@ fsleyes b0.nii.gz bet_f050_mask.nii.gz -ot mask -mc 1 0 0 -a 35 bet_f025_mask.ni
 <div class="scroll"><table><thead><tr><th>阈值</th><th>掩膜体积 (mL)</th><th>较 0.50 净变化 (mL)</th></tr></thead><tbody><tr><td>0.15</td><td>1561.2</td><td>+76.6</td></tr><tr><td>0.20</td><td>1551.3</td><td>+66.7</td></tr><tr><td>0.25</td><td>1542.9</td><td>+58.3</td></tr><tr><td>0.30</td><td>1535.6</td><td>+51.0</td></tr><tr><td>0.35</td><td>1527.0</td><td>+42.4</td></tr><tr><td>0.40</td><td>1518.7</td><td>+34.1</td></tr><tr><td>0.50</td><td>1484.6</td><td>+0.0</td></tr></tbody></table></div>
 <p>0.25 比 0.50 的掩膜体积净增约 <strong>58.3 mL</strong>。这里统计的是三维掩膜覆盖的总体积，不能把这个差值解释为多保留了同等体积的脑实质，也不能用它推断 ALPS 指数的变化。</p>
 <p>公开演示只显示去标识的局部窗口，采用同一灰度范围，层号在各窗口内重新编号。完整的影像质控请在本机完成。</p>
-<p><a href="prep.html#prep-h3">回到第 01 节生成脑掩膜</a>　·　<a href="fit.html">继续做 Eddy 校正</a></p><div class="pager"><a href="help.html"><small>上一章</small>08　现场排错</a><span></span></div></article></main>
+<p><a href="prep.html#prep-h3">回到第 01 节生成脑掩膜</a>　·　<a href="fit.html">继续做 Eddy 校正</a></p><div class="pager"><a href="help.html"><small>上一章</small>08　现场排错</a><a href="four-masks.html"><small>下一章</small>B　分四次画掩膜</a></div></article></main>
 <aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
 </div>
 <dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>

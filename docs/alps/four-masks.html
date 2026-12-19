@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><title>用 FSLeyes 分四次新建掩膜 · DTI-ALPS</title>
+<meta name="description" content="在 FSLeyes 中新建四张独立的三维 ROI 掩膜，逐张保存、检查、计算双侧 ALPS 并复算 CSV。">
+<link rel="icon" href="assets/brand.svg">
+<script>try{document.documentElement.dataset.mode=localStorage.getItem('fpvs-color')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="../assets/main.css"><link rel="stylesheet" href="assets/lesson.css">
+</head>
+<body>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11A9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+</svg>
+<header class="mast"><div class="wrap top">
+<button id="drawer" aria-label="打开章节目录" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<a class="brand" href="index.html"><img src="assets/brand.svg" alt="">DTI-ALPS</a>
+<span class="version">四掩膜实操</span><a class="course" href="../pvs.html">Frangi PVS</a>
+<button id="find"><svg><use href="#searchIcon"/></svg><span>搜索文档</span><kbd>Ctrl K</kbd></button>
+<div class="right"><a href="ALPS_Calculator.zip" download aria-label="下载四掩膜计算面板"><svg><use href="#download"/></svg><span>下载四掩膜面板</span></a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"><svg><use href="#moon"/></svg></button></div>
+</div></header>
+<div class="wrap layout">
+<div class="shade"></div>
+<nav id="chapters" aria-label="章节目录"><b>使用指南</b><a href="index.html">手册概览</a><b>影像预处理</b><a href="prep.html">01　准备与 BET</a><a href="fit.html">02　Eddy 与 DTIFIT</a><b>单掩膜实操</b><a href="orient.html">03　打开面板与选层</a><a href="place.html">04　放置四个 ROI</a><a href="move.html">05　改错与撤销</a><a href="qc.html">06　方向复核</a><b>结果与排错</b><a href="outputs.html">07　保存与读表</a><a href="help.html">08　现场排错</a><b>附录</b><a href="bet.html">A　BET 七档阈值对照</a><a href="four-masks.html" aria-current="page">B　分四次画掩膜</a></nav>
+<main><article id="four-masks"><div class="crumb"><a href="../index.html">实操首页</a><i>/</i><a href="index.html">操作手册</a><i>/</i>附录</div><h1>用 FSLeyes 分四次新建掩膜</h1>
+<p>每次新建一张空白掩膜，只画一个 ROI，画完马上保存。<strong>四张图的背景都是 0，方块都是 1。</strong> 看文件名区分左右和纤维束。四张图画完后，一次算出左侧、右侧和双侧 ALPS。</p>
+<p class="mask-links"><a download="ALPS_Calculator.zip" href="ALPS_Calculator.zip">下载四掩膜计算面板（ZIP）</a> <a href="#calculate">已有四张掩膜，直接计算</a> <a href="place.html">只有一张图，回单掩膜教程</a></p>
+<h2 id="names">先认左右，记下四个文件名</h2>
+<p>沿用<a href="fit.html">第 02 节</a>同一次 DTIFIT 的结果。打开 FSLeyes，依次加载 <code>dti_FA.nii.gz</code> 和 <code>dti_V1.nii.gz</code>。选中 V1，类型设为 <strong>3-direction vector image (RGB)</strong>，点齿轮，把 <strong>Modulate by</strong> 设为 <code>dti_FA</code>。</p>
+<p>在三视图中找到侧脑室体部，记住轴位图的 Z 层。先看 <strong>L / R</strong> 标记，再从脑室旁往外看。下图可切换底图和四个目标位置。方块的颜色只用于示意位置。</p>
+<div class="steps"><figure class="step" data-label="方向底图"><img alt="先看 L 和 R。本例受试者左侧在画面右半。每侧从内往外找蓝色带和绿色带。" height="872" src="assets/steps/base.png" width="1006"/><figcaption>先看 L 和 R。本例受试者左侧在画面右半。每侧从内往外找蓝色带和绿色带。</figcaption></figure>
+<figure class="step" data-label="四个目标位置"><img alt="四块示意沿用第 04 节配图。这一页把四个位置分别保存，画笔的填充值始终为 1。" height="872" src="assets/steps/four-areas.png" width="1006"/><figcaption>四块示意沿用第 04 节配图。这一页把四个位置分别保存，画笔的填充值始终为 1。</figcaption></figure></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>掩膜对应区域</th>
+<th>轴位图上的位置</th>
+<th>存到本例 work_fsl</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>左投射</td>
+<td>L 侧，内侧蓝带</td>
+<td><code>roi_L_proj.nii.gz</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>左联合</td>
+<td>L 侧，外侧绿带</td>
+<td><code>roi_L_assoc.nii.gz</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>右投射</td>
+<td>R 侧，内侧蓝带</td>
+<td><code>roi_R_proj.nii.gz</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>右联合</td>
+<td>R 侧，外侧绿带</td>
+<td><code>roi_R_assoc.nii.gz</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="draw">第一次，画左投射区</h2>
+<ol>
+<li>在 <strong>Overlay list</strong> 选中三维的 <strong>dti_FA</strong> 作为模板，保持 V1 彩图可见。在三视图点 <strong>Tools → Edit mode</strong>。</li>
+<li>点左侧竖栏的<strong>空白纸张</strong>图标。把鼠标停在按钮上，提示应以 <strong>Create an empty 3D mask</strong> 开头。确认列表新增并选中了 <code>dti_FA_mask</code>。用列表左侧的 ▲ 把新图移到 V1 上方。</li>
+<li>在上方选择 <strong>Draw</strong> 和铅笔，点 <strong>2D</strong>，把 <strong>Selection size</strong> 设为 <strong>3</strong>、<strong>Fill value</strong> 设为 <strong>1</strong>。确认当前选中的是新掩膜后，在轴位图 L 侧蓝色带中央<strong>单击一次</strong>，不要拖动。确认整个 3×3 方块都在目标带内。</li>
+<li>选中刚画的掩膜，点它那一行的<strong>磁盘</strong>，或点 <strong>Overlay → Save</strong>，保存为 <code>roi_L_proj.nii.gz</code>。再点小眼睛隐藏这一层，看看方块下面的方向是否合适。</li>
+</ol>
+<div class="steps"><figure class="step" data-label="新建和画笔"><img alt="左侧第二个纸张图标用于新建掩膜。顶栏蓝色铅笔和 2D 已选中，右侧两个数从上到下是 3 和 1。" height="192" src="assets/steps/four-tools.png" width="810"/><figcaption>左侧第二个纸张图标用于新建掩膜。顶栏蓝色铅笔和 2D 已选中，右侧两个数从上到下是 3 和 1。</figcaption></figure>
+<figure class="step" data-label="找图层和保存键"><img alt="新建后高亮的是 dti_FA_mask。图中它还在 V1 下方，先点左上角 ▲ 上移一层。磁盘保存，眼睛切换显示。" height="138" src="assets/steps/four-list.png" width="415"/><figcaption>新建后高亮的是 dti_FA_mask。图中它还在 V1 下方，先点左上角 ▲ 上移一层。磁盘保存，眼睛切换显示。</figcaption></figure></div>
+<blockquote>
+<p><strong>落笔前看高亮行。</strong> 如果高亮的是 FA、V1 或上一张 ROI，先停下。隐藏一层只是让它暂时不可见，仍需新建下一张。工具栏图标因版本而异，可对照 <a href="https://pages.fmrib.ox.ac.uk/fsl/fsleyes/fsleyes/userdoc/editing_images" rel="noopener" target="_blank">FSLeyes 编辑说明</a>。</p>
+</blockquote>
+<h2 id="repeat">再新建三次，每次只画一块</h2>
+<p>保持编辑模式。在图层列表重新点 <strong>dti_FA</strong>，再点空白纸张。选中新掩膜、移到顶层、点一下、保存、隐藏。依次完成左联合、右投射、右联合。<strong>第二次开始仍填 1</strong>，每次都回到刚才记下的 Z 层。</p>
+<div class="steps"><figure class="step" data-label="四张独立掩膜"><img alt="模拟图层列表。四行 roi_ 分别对应四张图，逐个开关眼睛时，每次只有一个方块出现或消失。" height="270" src="assets/steps/four-filled.png" width="415"/><figcaption>模拟图层列表。四行 roi_ 分别对应四张图，逐个开关眼睛时，每次只有一个方块出现或消失。</figcaption></figure></div>
+<p><strong>只改右投射怎么办？</strong> 刚点错时选中右投射掩膜，点撤销，再点正确位置。已经保存过时，可只重建这一张，另存为 <code>roi_R_proj_v2.nii.gz</code>，在计算面板的「右投射」行手动选新版。保留另外三张，重新检查、计算并另存 CSV。</p>
+<h2 id="calculate">用四掩膜面板计算</h2>
+<ol>
+<li>退出 <strong>Tools → Edit mode</strong>。解压<a download="ALPS_Calculator.zip" href="ALPS_Calculator.zip">四掩膜计算面板</a>，将两个 Python 文件留在一起。点 <strong>File → Run script</strong>，选择 <strong>ALPS_Calculator.py</strong>。窗口标题应显示「四掩膜」。</li>
+<li>选择同一病例、同一次拟合的 <code>dti_tensor.nii.gz</code>、FA、V1 和四张独立掩膜。缺图时点「浏览」。逐行核对文件名，尤其是改过位置的那一行。请确认六卷张量的图像轴对应左右、前后、上下，并核实头位。</li>
+<li>点 <strong>检查输入</strong>，再依次点四行的 <strong>定位</strong>。本课要求同一轴位层、每张一个完整的 3×3 方块、各 9 个体素、四区无重叠。体素数正确也要回看形状和位置。投射区看 Z 分量，联合区看 Y 分量，出现提示时按<a href="qc.html">第 06 节</a>回查。</li>
+<li>点 <strong>确认并计算</strong>。核对左右指数与双侧均值，填脱敏编号，点 <strong>导出 CSV</strong>，保存为 <code>ALPS_four.csv</code>。面板读取当前图层，改过的掩膜要另行保存。最后保留四张掩膜和一份对应的表。</li>
+</ol>
+<div class="steps"><figure class="step" data-label="检查与计算"><img alt="模拟数据 Sim-01。四张掩膜各 9 个体素。左侧 1.6000，右侧 1.5000，双侧 1.5500，仅供核对操作。" height="802" src="assets/steps/four-panel.png" width="512"/><figcaption>模拟数据 Sim-01。四张掩膜各 9 个体素。左侧 1.6000，右侧 1.5000，双侧 1.5500，仅供核对操作。</figcaption></figure></div>
+<details><summary>已经存好四张图，怎样从终端一次打开？</summary>
+
+把解压出的 <code>ALPS_Calculator</code> 文件夹放在 <code>subjects</code> 旁边。在二者的上一级目录运行，先把 <code>Demo-A</code> 换成本例目录名。下面按表中四个文件名加载，若另存过新版，请一并修改相应文件名。
+
+<pre><code class="language-bash">(
+  cd subjects/Demo-A/work_fsl &amp;&amp;
+  fsleyes --scene ortho --runscript ../../../ALPS_Calculator/ALPS_Calculator.py \
+    dti_tensor.nii.gz -d dti_FA.nii.gz \
+    dti_V1.nii.gz -ot rgbvector --modulateImage dti_FA.nii.gz \
+    roi_L_proj.nii.gz -ot mask roi_L_assoc.nii.gz -ot mask \
+    roi_R_proj.nii.gz -ot mask roi_R_assoc.nii.gz -ot mask
+)</code></pre>
+</details>
+<h2 id="read-four">核对四个图层和三个指数</h2>
+<p>先看表格中四个 <code>layer_</code> 区域字段，确认它们分别指向四个 ROI 图层。下面用八个扩散系数复算左右指数，再取两侧的算术平均。只有张量、四个 ROI 的体素位置和计算方式都相同时，才适合与单掩膜结果直接对照。网页只能检查表内信息，不能判断画在哪里或是否重叠。</p>
+<p><a download="ALPS_four_simulated.csv" href="data:text/csv;charset=utf-8;base64,77u/c3ViamVjdF9pZCxsYXllcl90ZW5zb3IsbGF5ZXJfRkEsbGF5ZXJfVjEsbGF5ZXJfTF9wcm9qLGxheWVyX0xfYXNzb2MsbGF5ZXJfUl9wcm9qLGxheWVyX1JfYXNzb2Msdm94X0xfcHJvaixMX3Byb2pfeCxMX3Byb2pfeSxMX3Byb2pfeixGQV9MX3Byb2osbWVhbl9hYnNfVnhfTF9wcm9qLG1lYW5fYWJzX1Z5X0xfcHJvaixtZWFuX2Fic19Wel9MX3Byb2osdm94X0xfYXNzb2MsTF9hc3NvY194LExfYXNzb2NfeSxMX2Fzc29jX3osRkFfTF9hc3NvYyxtZWFuX2Fic19WeF9MX2Fzc29jLG1lYW5fYWJzX1Z5X0xfYXNzb2MsbWVhbl9hYnNfVnpfTF9hc3NvYyx2b3hfUl9wcm9qLFJfcHJval94LFJfcHJval95LFJfcHJval96LEZBX1JfcHJvaixtZWFuX2Fic19WeF9SX3Byb2osbWVhbl9hYnNfVnlfUl9wcm9qLG1lYW5fYWJzX1Z6X1JfcHJvaix2b3hfUl9hc3NvYyxSX2Fzc29jX3gsUl9hc3NvY195LFJfYXNzb2NfeixGQV9SX2Fzc29jLG1lYW5fYWJzX1Z4X1JfYXNzb2MsbWVhbl9hYnNfVnlfUl9hc3NvYyxtZWFuX2Fic19Wel9SX2Fzc29jLGRpZmZ1c2l2aXR5X3VuaXQsTF9EeHhfcHJvaixMX0R4eF9hc3NvYyxMX0R5eV9wcm9qLExfRHp6X2Fzc29jLFJfRHh4X3Byb2osUl9EeHhfYXNzb2MsUl9EeXlfcHJvaixSX0R6el9hc3NvYyxBTFBTX0wsQUxQU19SLEFMUFNfYmlsYXRlcmFsLHFjX25vdGVzClNpbS0wMSxkdGlfdGVuc29yLGR0aV9GQSxkdGlfVjEscm9pX0xfcHJvaixyb2lfTF9hc3NvYyxyb2lfUl9wcm9qLHJvaV9SX2Fzc29jLDksNzIsNjAsMjQsMC41LDAsMCwxLDksODAsNjAsMjQsMC41LDAsMSwwLDksNDgsNjAsMjQsMC41LDAsMCwxLDksNDAsNjAsMjQsMC41LDAsMSwwLG1tXjIvcywwLjAwMDY1LDAuMDAwNzUsMC4wMDA0OCwwLjAwMDM5NSwwLjAwMDYzLDAuMDAwNzIsMC4wMDA1MiwwLjAwMDM4LDEuNiwxLjUsMS41NSwK">下载模拟练习表 Sim-01（CSV）</a></p>
+<section class="practice" data-masks="four" id="reader">
+<p><strong>复算一份四掩膜 CSV</strong>　请选模拟表或已脱敏的单病例导出表。只在本页读取，不上传。核对数字后仍需回看 ROI。</p>
+<div class="page-tools">
+<label class="filepick">选择本机 CSV<input accept=".csv,text/csv" aria-label="选择本机 CSV" type="file"/></label>
+<button id="reset">清除并恢复模拟表</button>
+</div><div class="resultTable"></div><output aria-live="polite"></output>
+</section><script id="rawCSV" type="text/plain">subject_id,layer_tensor,layer_FA,layer_V1,layer_L_proj,layer_L_assoc,layer_R_proj,layer_R_assoc,vox_L_proj,L_proj_x,L_proj_y,L_proj_z,FA_L_proj,mean_abs_Vx_L_proj,mean_abs_Vy_L_proj,mean_abs_Vz_L_proj,vox_L_assoc,L_assoc_x,L_assoc_y,L_assoc_z,FA_L_assoc,mean_abs_Vx_L_assoc,mean_abs_Vy_L_assoc,mean_abs_Vz_L_assoc,vox_R_proj,R_proj_x,R_proj_y,R_proj_z,FA_R_proj,mean_abs_Vx_R_proj,mean_abs_Vy_R_proj,mean_abs_Vz_R_proj,vox_R_assoc,R_assoc_x,R_assoc_y,R_assoc_z,FA_R_assoc,mean_abs_Vx_R_assoc,mean_abs_Vy_R_assoc,mean_abs_Vz_R_assoc,diffusivity_unit,L_Dxx_proj,L_Dxx_assoc,L_Dyy_proj,L_Dzz_assoc,R_Dxx_proj,R_Dxx_assoc,R_Dyy_proj,R_Dzz_assoc,ALPS_L,ALPS_R,ALPS_bilateral,qc_notes
+Sim-01,dti_tensor,dti_FA,dti_V1,roi_L_proj,roi_L_assoc,roi_R_proj,roi_R_assoc,9,72,60,24,0.5,0,0,1,9,80,60,24,0.5,0,1,0,9,48,60,24,0.5,0,0,1,9,40,60,24,0.5,0,1,0,mm^2/s,0.00065,0.00075,0.00048,0.000395,0.00063,0.00072,0.00052,0.00038,1.6,1.5,1.55,</script><div class="pager"><a href="bet.html"><small>上一章</small>A　BET 七档阈值对照</a><span></span></div></article></main>
+<aside class="toc"><b>本页目录</b><div id="anchors"></div><button id="print" onclick="window.print()">打印本页</button></aside>
+</div>
+<dialog id="finder"><div class="query"><svg><use href="#searchIcon"/></svg><input aria-label="搜索文档" autocomplete="off" placeholder="搜索术语、文件名或操作步骤"><button class="dismiss">Esc</button></div><div id="hits"></div></dialog>
+<dialog id="zoom"><button class="dismiss">关闭 ×</button><img alt="放大查看"></dialog>
+<script src="assets/search.js"></script><script src="../assets/main.js"></script><script src="assets/lesson.js"></script>
+</body></html>

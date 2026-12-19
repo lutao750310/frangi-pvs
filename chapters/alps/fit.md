@@ -88,6 +88,8 @@ fslval dti_tensor dim4
 fslval dti_V1 dim4
 ```
 
+张量拟合完成后，可以继续[用一张掩膜放四区](orient.md)，也可以[用 FSLeyes 画四张独立掩膜](four-masks.md)。两种方法共用这次拟合的输出。
+
 ## 命令行备选
 
 下面两条命令分别对应上面的 Eddy 和 DTIFIT，已用 GUI 完成的步骤不用重复。不要让 GUI 和终端同时写入同一个前缀。参数选项与本次使用的 FSL 配套，其他版本以本机说明为准。

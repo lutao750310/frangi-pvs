@@ -74,3 +74,6 @@ summary{cursor:pointer;color:var(--blue);font-weight:600}
  #overview #timing ~ .scroll{break-inside:avoid}
  #overview :is(#timing,#practice-time){break-after:avoid}
 }
+
+.mask-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+.mask-links a{white-space:nowrap}

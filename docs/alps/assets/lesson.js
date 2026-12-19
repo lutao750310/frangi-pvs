@@ -23,11 +23,12 @@ function parseTable(raw) {
    if(c==='\n'){if(row.some(x=>x!==''))lines.push(row);row=[]}
   }else v+=c
  }
- if(inside||lines.length!==2||lines[0].length!==lines[1].length||new Set(lines[0]).size!==lines[0].length)throw Error('请使用单掩膜面板直接导出的单病例 CSV，保留一行表头和一行数据。')
+ if(inside||lines.length!==2||lines[0].length!==lines[1].length||new Set(lines[0]).size!==lines[0].length)throw Error('请使用对应面板直接导出的单病例 CSV，保留一行表头和一行数据。')
  return Object.fromEntries(lines[0].map((k,i)=>[k,lines[1][i]]))
 }
 const reader=q('#reader')
 if(reader){
+const four=reader.dataset.masks==='four'
 const sampleText=q('#rawCSV').textContent
 const view=q('.resultTable',reader),info=q('output',reader),uploader=q('input[type=file]',reader)
 function displayResult(text,source){
@@ -39,18 +40,25 @@ function displayResult(text,source){
    if(!t||!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(t)||!Number.isFinite(Number(t)))throw Error('找不到有效数值 '+key+'。请核对 CSV 版本。')
    return Number(t)
   }
-  if(r.diffusivity_unit!=='mm^2/s'||!Object.hasOwn(r,'qc_notes'))throw Error('请检查单位和表头。本页读取单掩膜面板的原始 CSV。')
+  if(r.diffusivity_unit!=='mm^2/s'||!Object.hasOwn(r,'qc_notes'))throw Error('请检查单位和表头。请使用面板导出的原始 CSV。')
   const roles=['L_proj','L_assoc','R_proj','R_assoc']
   const names=['左投射','左联合','右投射','右联合']
   let check=[]
   if(!r.subject_id)check.push('未填脱敏编号')
-  const layers = roles.map((k,i)=>r['layer_'+k]?.replace(/#[1-4]$/, ''))
-  if(!layers[0] || new Set(layers).size !== 1)throw Error('四个标签应来自同一张掩膜。')
+  const layers=roles.map(k=>r['layer_'+k]||'')
+  if(four){
+   if(layers.some(x=>!x))throw Error('缺少 ROI 图层名，请核对导出表。')
+   if(layers.every((x,i)=>x.endsWith('#'+(i+1))) && new Set(layers.map(x=>x.slice(0,-2))).size===1)
+    throw Error('这是单掩膜表，请到第 07 节复算。')
+   if(new Set(layers).size!==4)check.push('图层名有重复，回到面板核对四张文件')
+   if(!r.layer_FA||!r.layer_V1)check.push('未同时载入 FA 和 V1，需核对方向')
+  }else if(!layers[0] || new Set(layers.map(x=>x.replace(/#[1-4]$/, ''))).size!==1)
+   throw Error('四个标签应来自同一张掩膜。四掩膜表请到附录 B 复算。')
   const bands=roles.map((k,i)=>{
    const n=number('vox_'+k),a=['x','y','z'].map(ax=>number(k+'_'+ax))
-   if(!r['layer_'+k]?.endsWith('#'+(i+1)))throw Error('缺少单掩膜标签 #'+(i+1)+'，请核对选择的表格。')
+   if(!four && !layers[i].endsWith('#'+(i+1)))throw Error('缺少单掩膜标签 #'+(i+1)+'，请核对选择的表格。')
    if(n!==9)check.push(names[i]+'不是 9 体素')
-   return [names[i]+' #'+(i+1),String(n),a.join(', ')]
+   return [names[i]+(four?' '+layers[i]:' #'+(i+1)),String(n),a.join(', ')]
   })
   if(new Set(roles.map(k=>number(k+'_z'))).size!==1)check.push('四区中心不在同一个 Z 层')
   const sums=['L','R'].map(side=>{
@@ -78,7 +86,7 @@ function displayResult(text,source){
   id.textContent=source+'　'+(r.subject_id||'未填编号')
   view.append(id)
   table(['指数','左侧','右侧','双侧'],[['CSV',...original.map(n=>n.toFixed(4))],['系数复算',...sums.map(n=>n.toFixed(4))]])
-  table(['标签','体素数','中心 (X, Y, Z)'],bands)
+  table([four?'区域与图层':'标签','体素数','中心 (X, Y, Z)'],bands)
   info.classList.toggle('alert',check.length>0)
   info.textContent=check.join('。')||'指数复算相符，四区各 9 体素，表中无面板警告。定位仍需在原图上确认。'
  }catch(err){
